@@ -1240,3 +1240,37 @@ it("words an expert rule override from the rule, not from the stored audit reaso
     screen.queryByText("Expert rule: Klebsiella, Ampicillin always R"),
   ).not.toBeInTheDocument();
 });
+it.each([
+  ["EUCAST", "Susceptible, increased exposure"],
+  ["CLSI", "Intermediate"],
+])(
+  "labels an intermediate reading on a %s run by its standard",
+  async (authority, label) => {
+    const data = workspace();
+    data.isolates[0].runs[0].breakpointAuthority = authority;
+    data.isolates[0].runs[0].readings[0].interpretation = "INTERMEDIATE";
+    show(data);
+    expect(
+      await screen.findByText(`Ampicillin: 4 ug/mL · ${label}`, {
+        exact: false,
+      }),
+    ).toBeInTheDocument();
+    if (authority === "EUCAST")
+      expect(document.body).not.toHaveTextContent(/\bIntermediate\b/);
+  },
+);
+it("offers the EUCAST wording for the intermediate override choice on a EUCAST run", async () => {
+  const data = workspace("IN_PROGRESS");
+  data.isolates[0].runs[0].breakpointAuthority = "EUCAST";
+  show(data);
+  fireEvent.click(
+    (await screen.findAllByRole("button", { name: t("action.override") }))[0],
+  );
+  const choices = within(
+    within(screen.getByRole("dialog")).getByLabelText(t("interpretation")),
+  )
+    .getAllByRole("option")
+    .map((option) => option.textContent);
+  expect(choices).toContain("Susceptible, increased exposure");
+  expect(choices).not.toContain("Intermediate");
+});

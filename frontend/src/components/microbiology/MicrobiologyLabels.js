@@ -41,3 +41,7 @@ export const formatCulturePurpose = (intl, value) =>
         ? "microbiology.culturePurpose.screening"
         : "microbiology.culturePurpose.unspecified",
   });
+export const interpretationKey = (category, standard) =>
+  category === "INTERMEDIATE" && standard === "EUCAST"
+    ? "interpretation.INTERMEDIATE.EUCAST"
+    : `interpretation.${category}`;

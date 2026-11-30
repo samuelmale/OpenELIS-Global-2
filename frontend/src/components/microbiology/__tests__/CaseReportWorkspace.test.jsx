@@ -310,3 +310,18 @@ it("offers no partial release before any result is validated", async () => {
     await screen.findByRole("button", { name: t("partialRelease") }),
   ).toBeDisabled();
 });
+it("labels an intermediate result by its standard on the report", async () => {
+  const data = report();
+  const [ampicillin] = data.isolates[0].susceptibilities;
+  data.isolates[0].susceptibilities = [
+    { ...ampicillin, interpretation: "INTERMEDIATE", standard: "EUCAST" },
+    { ...ampicillin, antibioticId: "b", interpretation: "INTERMEDIATE" },
+  ];
+  show(undefined, undefined, data);
+  const rows = within(
+    await screen.findByRole("table", { name: "ISO-1: E. coli" }),
+  ).getAllByRole("row");
+  expect(rows[1]).toHaveTextContent("Susceptible, increased exposure");
+  expect(rows[1]).not.toHaveTextContent(/\bIntermediate\b/);
+  expect(rows[2]).toHaveTextContent("Intermediate");
+});

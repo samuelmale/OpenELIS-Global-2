@@ -1,3 +1,4 @@
+import { interpretationKey } from "./MicrobiologyLabels";
 import { labTimestamp } from "./MicrobiologyTime";
 import React, { useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
@@ -119,7 +120,7 @@ export function MicrobiologyReportBlock({ report }) {
                         {row.raw} {row.units}
                       </TableCell>
                       <TableCell>
-                        {t(`interpretation.${row.interpretation}`)}
+                        {t(interpretationKey(row.interpretation, row.standard))}
                       </TableCell>
                       <TableCell>
                         {row.standard} {row.version}

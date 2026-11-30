@@ -1,3 +1,4 @@
+import { interpretationKey } from "./MicrobiologyLabels";
 import ReagentLotPicker, { formatReagentLotConflict } from "./ReagentLotPicker";
 import ReagentUsageHistory from "./ReagentUsageHistory";
 import CaseAstRunQc from "./CaseAstRunQc";
@@ -158,6 +159,9 @@ export default function CaseAstWorkspace({
     !run?.analyzerExpertFlags
       ? "confirmIdentification"
       : action;
+  const draftAuthority = data?.isolates
+    ?.flatMap((isolate) => isolate.runs)
+    .find((run) => run.id === draft?.runId)?.breakpointAuthority;
   const open = (action, isolate, run, reading, antibioticId) => {
     setError(false);
     setSelectedLots({});
@@ -510,7 +514,11 @@ export default function CaseAstWorkspace({
                                   {reading ? (
                                     <>
                                       {t(
-                                        `interpretation.${reading.overrideInterpretation || reading.interpretation}`,
+                                        interpretationKey(
+                                          reading.overrideInterpretation ||
+                                            reading.interpretation,
+                                          run.breakpointAuthority,
+                                        ),
                                       )}
                                       {reading.instrumentInterpretation && (
                                         <p>
@@ -520,7 +528,10 @@ export default function CaseAstWorkspace({
                                             },
                                             {
                                               interpretation: t(
-                                                `interpretation.${reading.instrumentInterpretation}`,
+                                                interpretationKey(
+                                                  reading.instrumentInterpretation,
+                                                  run.breakpointAuthority,
+                                                ),
                                               ),
                                             },
                                           )}
@@ -701,18 +712,31 @@ export default function CaseAstWorkspace({
                               }
                               : {reading.rawText ?? reading.rawValue}{" "}
                               {reading.units} ·{" "}
-                              {t(`interpretation.${reading.interpretation}`)} ·{" "}
-                              {labTimestamp(intl, reading.createdAt)}
+                              {t(
+                                interpretationKey(
+                                  reading.interpretation,
+                                  run.breakpointAuthority,
+                                ),
+                              )}{" "}
+                              · {labTimestamp(intl, reading.createdAt)}
                             </p>
                             {reading.overrideHistory.map((event) => (
                               <p key={event.id}>
                                 {event.performedByDisplay} ·{" "}
                                 {t(
-                                  `interpretation.${event.fromInterpretation}`,
+                                  interpretationKey(
+                                    event.fromInterpretation,
+                                    run.breakpointAuthority,
+                                  ),
                                 )}{" "}
                                 →{" "}
-                                {t(`interpretation.${event.toInterpretation}`)}:{" "}
-                                {event.reason}
+                                {t(
+                                  interpretationKey(
+                                    event.toInterpretation,
+                                    run.breakpointAuthority,
+                                  ),
+                                )}
+                                : {event.reason}
                               </p>
                             ))}
                           </div>
@@ -1125,7 +1149,7 @@ export default function CaseAstWorkspace({
                   <SelectItem
                     key={value}
                     value={value}
-                    text={t(`interpretation.${value}`)}
+                    text={t(interpretationKey(value, draftAuthority))}
                   />
                 ))}
               </Select>
