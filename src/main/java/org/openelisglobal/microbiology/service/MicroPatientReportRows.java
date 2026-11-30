@@ -19,7 +19,7 @@ public final class MicroPatientReportRows {
         heading(rows, "culture");
         for (var row : report.cultures) {
             text(rows, row.label() + ": " + message("outcome." + row.outcome()) + "; " + message("incubation") + ": "
-                    + row.incubationHours() + " " + message("hours"));
+                    + row.incubationHours().setScale(0, java.math.RoundingMode.HALF_UP) + " " + message("hours"));
             notes(rows, report.notes, "CULTURE", row.id());
         }
         for (var isolate : report.isolates) {

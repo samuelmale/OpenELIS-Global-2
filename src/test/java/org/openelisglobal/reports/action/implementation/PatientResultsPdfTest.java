@@ -116,6 +116,20 @@ public class PatientResultsPdfTest extends BaseWebContextSensitiveTest {
         assertTrue(text, text.matches(".*Vancomycin 1 mg/L Resistant EUCAST 2026(?! -).*"));
     }
 
+    @Test
+    public void cultureIncubationPrintsInWholeHours() throws Exception {
+        var micro = row(ORDER, "Microbiology", "Culture anchor", "", "");
+        var report = new org.openelisglobal.microbiology.form.MicroPatientReportForm();
+        report.classification = "NOT_APPLICABLE";
+        report.cultures.add(new org.openelisglobal.microbiology.form.MicroPatientReportForm.Culture("culture",
+                "Blood bottle", "GROWTH", null, null, new java.math.BigDecimal("37.60")));
+        micro.setMicrobiologyRows(org.openelisglobal.microbiology.service.MicroPatientReportRows.of(report));
+
+        String text = PdfText.of(render(List.of(micro), Map.of(ORDER, order()))).replaceAll("\\s+", " ");
+
+        assertTrue(text, text.contains("Blood bottle: Growth; Incubation: 38 hours"));
+    }
+
     private static org.openelisglobal.microbiology.form.MicroPatientReportForm.Susceptibility susceptibility(
             String agent, String indication) {
         return new org.openelisglobal.microbiology.form.MicroPatientReportForm.Susceptibility(agent, agent, agent,
