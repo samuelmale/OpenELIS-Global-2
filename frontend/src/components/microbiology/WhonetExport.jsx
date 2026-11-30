@@ -81,6 +81,7 @@ const WhonetExport = ({ service = defaultService, now }) => {
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [generated, setGenerated] = useState(false);
+  const [leftOutOpen, setLeftOutOpen] = useState(false);
   const [error, setError] = useState("");
   const [filterOptionsError, setFilterOptionsError] = useState("");
   const [filterOptions, setFilterOptions] = useState(emptyFilterOptions);
@@ -249,6 +250,7 @@ const WhonetExport = ({ service = defaultService, now }) => {
     ...row,
     id: `${row.caseId}-${row.isolateId}-${row.antibioticCode}-${index}`,
   }));
+  const leftOut = preview?.leftOutCases || [];
   const metrics = preview
     ? [
         ["cases", preview.totalCases, "microbiology.whonet.count.cases"],
@@ -313,6 +315,9 @@ const WhonetExport = ({ service = defaultService, now }) => {
           preview.excludedRows,
           "microbiology.whonet.count.excluded",
         ],
+        ...(leftOut.length
+          ? [["left-out", leftOut.length, "microbiology.whonet.count.leftOut"]]
+          : []),
       ]
     : [];
 
@@ -818,6 +823,70 @@ const WhonetExport = ({ service = defaultService, now }) => {
                     );
                   })}
                 </div>
+              )}
+
+              {leftOut.length > 0 && (
+                <Accordion align="start">
+                  <AccordionItem
+                    title={intl.formatMessage(
+                      { id: "microbiology.whonet.leftOut.title" },
+                      { count: leftOut.length },
+                    )}
+                    open={leftOutOpen}
+                    onHeadingClick={({ isOpen }) => setLeftOutOpen(isOpen)}
+                  >
+                    {leftOutOpen && (
+                      <>
+                        <p>
+                          {intl.formatMessage({
+                            id: "microbiology.whonet.leftOut.description",
+                          })}
+                        </p>
+                        <Table
+                          size="sm"
+                          aria-label={intl.formatMessage({
+                            id: "microbiology.whonet.count.leftOut",
+                          })}
+                        >
+                          <TableHead>
+                            <TableRow>
+                              {[
+                                "common.labNumber",
+                                "microbiology.case.program",
+                                "common.reason",
+                              ].map((id) => (
+                                <TableHeader key={id}>
+                                  {intl.formatMessage({ id })}
+                                </TableHeader>
+                              ))}
+                            </TableRow>
+                          </TableHead>
+                          <TableBody>
+                            {leftOut.map((item) => (
+                              <TableRow key={item.accessionNumber}>
+                                <TableCell>{item.accessionNumber}</TableCell>
+                                <TableCell>
+                                  {item.programName ||
+                                    intl.formatMessage({
+                                      id: "microbiology.whonet.leftOut.noProgram",
+                                    })}
+                                </TableCell>
+                                <TableCell>
+                                  {intl.formatMessage(
+                                    {
+                                      id: `microbiology.whonet.leftOut.reason.${item.reason}`,
+                                    },
+                                    { track: item.reportingTrack },
+                                  )}
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </>
+                    )}
+                  </AccordionItem>
+                </Accordion>
               )}
 
               <DataTable rows={rows} headers={headers} size="sm">

@@ -15613,5 +15613,11 @@
   "microbiology.m6.error.AST_RUN_NOT_EDITABLE": "This run is cancelled, invalidated, or needs repeating, so it can no longer be changed. Reload the case to see its current state.",
   "microbiology.m6.error.AST_PANEL_ADJUSTMENT_REASON_REQUIRED": "Give a reason for using a panel other than the organism's default panel.",
   "microbiology.m6.error.AST_PANEL_ALREADY_ACTIVE": "This isolate already has a run on this panel. Repeat or cancel that run instead of starting another.",
-  "microbiology.isolateWorkspace.REIDENTIFICATION_REASON_REQUIRED": "Give a reason for this identification. Re-identifying an isolate, or identifying one during an amendment, needs a reason."
+  "microbiology.isolateWorkspace.REIDENTIFICATION_REASON_REQUIRED": "Give a reason for this identification. Re-identifying an isolate, or identifying one during an amendment, needs a reason.",
+  "microbiology.whonet.count.leftOut": "Finalized cases left out",
+  "microbiology.whonet.leftOut.title": "{count, plural, one {# finalized case is} other {# finalized cases are}} not in this export",
+  "microbiology.whonet.leftOut.description": "These finalized cases fall in the chosen dates but are not in the file, because no exported reporting track covers them.",
+  "microbiology.whonet.leftOut.noProgram": "No program",
+  "microbiology.whonet.leftOut.reason.NO_REPORTING_TRACK": "Its program has no reporting track",
+  "microbiology.whonet.leftOut.reason.TRACK_NOT_EXPORTED": "Its reporting track, {track}, is not exported"
 }

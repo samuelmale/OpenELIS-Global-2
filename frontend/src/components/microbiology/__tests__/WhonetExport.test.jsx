@@ -1,5 +1,5 @@
 import React from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { waitFor } from "@testing-library/dom";
 import userEvent from "@testing-library/user-event";
 import { IntlProvider } from "react-intl";
@@ -515,5 +515,66 @@ describe("WhonetExport", () => {
         "No valid rows remain. Resolve the listed readiness issues before generating the CSV.",
       ),
     ).toBeInTheDocument();
+  });
+});
+
+describe("WhonetExport left-out cases", () => {
+  it("counts the finalized cases left out and lists them with their reasons once opened", async () => {
+    renderExport(
+      createService({
+        getWhonetPreview: vi.fn().mockResolvedValue({
+          ...preview,
+          leftOutCases: [
+            {
+              accessionNumber: "26-000123",
+              programName: "Routine Testing",
+              reportingTrack: null,
+              reason: "NO_REPORTING_TRACK",
+            },
+            {
+              accessionNumber: "26-000124",
+              programName: null,
+              reportingTrack: "Fungal",
+              reason: "TRACK_NOT_EXPORTED",
+            },
+          ],
+        }),
+      }),
+    );
+
+    const tile = (await screen.findByText("Finalized cases left out")).closest(
+      ".whonet-export__metric",
+    );
+    expect(tile).toHaveTextContent("2");
+    expect(screen.queryByText("26-000123")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "2 finalized cases are not in this export",
+      }),
+    );
+    const list = screen.getByRole("table", {
+      name: "Finalized cases left out",
+    });
+    const rows = within(list).getAllByRole("row");
+    expect(rows[1]).toHaveTextContent(
+      "26-000123Routine TestingIts program has no reporting track",
+    );
+    expect(rows[2]).toHaveTextContent(
+      "26-000124No programIts reporting track, Fungal, is not exported",
+    );
+  });
+
+  it("shows no left-out count or list when no case was left out", async () => {
+    renderExport(
+      createService({
+        getWhonetPreview: vi
+          .fn()
+          .mockResolvedValue({ ...preview, leftOutCases: [] }),
+      }),
+    );
+
+    await screen.findByText(messages["microbiology.whonet.preview.title"]);
+    expect(screen.queryByText("Finalized cases left out")).toBeNull();
+    expect(screen.queryByText(/not in this export/)).toBeNull();
   });
 });
