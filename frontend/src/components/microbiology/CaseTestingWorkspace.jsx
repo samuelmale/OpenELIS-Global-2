@@ -86,6 +86,7 @@ function hasResult(row) {
 
 function ResultEditor({ test, service, caseId, onSaved, onCancel }) {
   const intl = useIntl();
+  const online = useOnline();
   const t = (id) => intl.formatMessage({ id });
   const mounted = useRef(true);
   useLayoutEffect(
@@ -241,6 +242,7 @@ function ResultEditor({ test, service, caseId, onSaved, onCancel }) {
       <Button
         disabled={
           saving ||
+          !online ||
           external !== test.testedElsewhere ||
           (external &&
             (performer?.id !==
@@ -303,7 +305,7 @@ function ResultEditor({ test, service, caseId, onSaved, onCancel }) {
       )}
       <Button
         kind="secondary"
-        disabled={saving || (external && (!performer || !date))}
+        disabled={saving || !online || (external && (!performer || !date))}
         onClick={() => submit(true)}
       >
         {t("microbiology.testing.saveProvenance")}
@@ -680,7 +682,9 @@ export default function CaseTestingWorkspace({
                             test: test.testName,
                           })}
                           disabled={
-                            test.selfValidationBlocked || !test.canValidate
+                            test.selfValidationBlocked ||
+                            !test.canValidate ||
+                            !online
                           }
                           ariaDescribedBy={
                             test.selfValidationBlocked

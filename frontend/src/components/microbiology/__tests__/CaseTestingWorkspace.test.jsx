@@ -7,6 +7,7 @@ import { render, screen, fireEvent, within } from "@testing-library/react";
 import { waitFor } from "@testing-library/dom";
 import { IntlProvider } from "react-intl";
 import CaseTestingWorkspace from "../CaseTestingWorkspace";
+import UserSessionDetailsContext from "../../../UserSessionDetailsContext";
 import messages from "../../../languages/en.json";
 import { getTextMacros } from "../../common/textMacro/TextMacroService";
 import {
@@ -1126,6 +1127,47 @@ test("keeps Save note disabled while the browser is offline", async () => {
       target: { value: "Follow up" },
     });
     expect(screen.getByRole("button", { name: "Save note" })).toBeDisabled();
+  } finally {
+    onLine.mockRestore();
+  }
+});
+test("keeps the result editor's saves disabled while the browser is offline", async () => {
+  const onLine = vi
+    .spyOn(window.navigator, "onLine", "get")
+    .mockReturnValue(false);
+  try {
+    show(service());
+    await openEditor();
+    enter("MTB", "12");
+    expect(screen.getByRole("button", { name: "Save results" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Save provenance" }),
+    ).toBeDisabled();
+  } finally {
+    onLine.mockRestore();
+  }
+});
+test("keeps Validate disabled while the browser is offline", async () => {
+  const onLine = vi
+    .spyOn(window.navigator, "onLine", "get")
+    .mockReturnValue(false);
+  try {
+    const api = service();
+    api.getTests.mockResolvedValue([
+      { ...assay, canValidate: true, status: "TechnicalAcceptance" },
+    ]);
+    render(
+      <UserSessionDetailsContext.Provider
+        value={{ userSessionDetails: { userId: "1" } }}
+      >
+        <IntlProvider locale="en" messages={messages}>
+          <CaseTestingWorkspace detail={detail} service={api} />
+        </IntlProvider>
+      </UserSessionDetailsContext.Provider>,
+    );
+    expect(
+      await screen.findByRole("button", { name: "Validate" }),
+    ).toBeDisabled();
   } finally {
     onLine.mockRestore();
   }
