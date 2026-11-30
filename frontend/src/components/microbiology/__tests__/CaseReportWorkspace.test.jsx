@@ -137,6 +137,41 @@ it("allows partial release by a results technician without final-release rights"
     screen.queryByRole("button", { name: t("finalRelease") }),
   ).not.toBeInTheDocument();
 });
+it("releases a partial report without the waiting incoming results or their checkbox", async () => {
+  const service = show(
+    { canWrite: true, canValidate: false },
+    { pendingIncomingIds: ["incoming-1"] },
+  );
+  service.releaseReport.mockResolvedValue({});
+  fireEvent.click(
+    await screen.findByRole("button", { name: t("partialRelease") }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  const confirm = await within(dialog).findByRole("button", {
+    name: "Release partial",
+  });
+  await waitFor(() => expect(confirm).toBeEnabled());
+  expect(within(dialog).queryByRole("checkbox")).toBeNull();
+  fireEvent.click(confirm);
+  await waitFor(() =>
+    expect(service.releaseReport).toHaveBeenCalledWith("c1", "preliminary", []),
+  );
+});
+it("opens the release confirmation on Cancel and returns focus to the release button", async () => {
+  show({ canWrite: true, canValidate: false });
+  const partial = await screen.findByRole("button", {
+    name: t("partialRelease"),
+  });
+  partial.focus();
+  fireEvent.click(partial);
+  const cancel = within(await screen.findByRole("dialog")).getByRole("button", {
+    name: "Cancel",
+  });
+  await waitFor(() => expect(cancel).toHaveFocus());
+  fireEvent.click(cancel);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await waitFor(() => expect(partial).toHaveFocus());
+});
 it("says the server did not answer when a release gets a gateway error", async () => {
   const service = show({ canWrite: true, canValidate: false });
   service.releaseReport.mockRejectedValue(
@@ -319,4 +354,16 @@ it("offers no partial release before any result is validated", async () => {
   expect(
     await screen.findByRole("button", { name: t("partialRelease") }),
   ).toBeDisabled();
+});
+it("names the amended report in the confirmation during an amendment", async () => {
+  show(
+    { canWrite: true, canValidate: true, amendmentOpen: true },
+    { blockers: [], finalReleaseReady: true },
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Release amended report" }),
+  );
+  expect(
+    await screen.findByRole("dialog", { name: "Release amended report?" }),
+  ).toBeInTheDocument();
 });

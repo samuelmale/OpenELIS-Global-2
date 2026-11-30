@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import ReactDOM from "react-dom";
 import { useIntl } from "react-intl";
 import {
@@ -8,7 +8,7 @@ import {
   InlineNotification,
   Modal,
 } from "@carbon/react";
-import { returnFocus } from "./returnFocus";
+import { ReturnFocus } from "./returnFocus";
 import { useOnline } from "./OfflineNotice";
 import { serverUnreachable } from "../utils/requestOutcome";
 
@@ -41,7 +41,6 @@ export default function CaseReleaseActions({
   const online = useOnline();
   const [releaseType, setReleaseType] = useState(null);
   const open = releaseType !== null;
-  const opener = useRef(null);
   const [summary, setSummary] = useState(null);
   const [confirmIncoming, setConfirmIncoming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -84,7 +83,6 @@ export default function CaseReleaseActions({
   });
 
   const openDialog = (type) => {
-    opener.current = document.activeElement;
     setReleaseType(type);
     setSummary(null);
     setConfirmIncoming(false);
@@ -117,7 +115,6 @@ export default function CaseReleaseActions({
       setError(releaseError);
     } finally {
       setBusy(false);
-      returnFocus(opener.current);
     }
   };
 
@@ -149,10 +146,12 @@ export default function CaseReleaseActions({
       {error && !open && (
         <InlineNotification kind="error" title={failureTitle} hideCloseButton />
       )}
+      {open && <ReturnFocus />}
       {open &&
         ReactDOM.createPortal(
           <Modal
             open
+            selectorPrimaryFocus=".cds--btn--secondary"
             modalHeading={intl.formatMessage({
               id: confirmKeys[releaseType].title,
             })}
