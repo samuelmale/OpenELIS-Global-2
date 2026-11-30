@@ -255,6 +255,24 @@ public class MicroAstReportingIntegrationTest extends BaseWebContextSensitiveTes
         return id;
     }
 
+    @Test
+    public void isolatesAreReportedAndPrintedInNumberOrder() {
+        isolate("ISO-10");
+        isolate("ISO-2");
+        var run = start(isolate);
+        enter(run, "4");
+        ast.reviewRun(run.getId(), validator);
+        versions.recordPreliminary(c.getId(), projection.releasePreliminary(c.getId(), writer), writer);
+        em.flush();
+        em.clear();
+        var issued = reports.versions(c.getId()).get(0).report();
+        assertEquals(List.of("ISO-1", "ISO-2", "ISO-10"), issued.isolates.stream().map(i -> i.label()).toList());
+        assertEquals(List.of("ISO-1", "ISO-2", "ISO-10"),
+                MicroPatientReportRows.of(issued).stream().map(r -> r.getText())
+                        .filter(t -> t != null && t.startsWith("ISO-")).map(t -> t.substring(0, t.indexOf(':')))
+                        .distinct().toList());
+    }
+
     private String isolate(String label) {
         return isolate(c.getId(), label);
     }
