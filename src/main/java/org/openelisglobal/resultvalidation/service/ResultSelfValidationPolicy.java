@@ -8,6 +8,7 @@ import org.openelisglobal.audittrail.valueholder.History;
 import org.openelisglobal.common.util.ConfigurationProperties;
 import org.openelisglobal.common.util.ConfigurationProperties.Property;
 import org.openelisglobal.microbiology.dao.MicroCaseAnalysisDAO;
+import org.openelisglobal.microbiology.service.MicroCaseMutationGuard;
 import org.openelisglobal.referencetables.service.ReferenceTablesService;
 import org.openelisglobal.result.service.ResultService;
 import org.springframework.security.access.AccessDeniedException;
@@ -80,9 +81,8 @@ public class ResultSelfValidationPolicy {
         var link = links.getActiveByAnalysisId(analysisId);
         if (link == null)
             return null;
-        return cases.get(link.getCaseId())
-                .filter(c -> org.openelisglobal.microbiology.service.MicroCaseMutationGuard.lockReason(c) != null)
-                .map(c -> c.getId()).orElse(null);
+        return cases.get(link.getCaseId()).filter(c -> MicroCaseMutationGuard.lockReason(c) != null).map(c -> c.getId())
+                .orElse(null);
     }
 
     public void requireCaseWriteAccess(Analysis analysis, String actor, String role) {
@@ -92,7 +92,7 @@ public class ResultSelfValidationPolicy {
         var c = cases.getForUpdate(link.getCaseId());
         if (c == null || !access.hasLabUnitRole(actor, c.getLabUnitId(), role))
             throw new AccessDeniedException("Case lab unit access required");
-        org.openelisglobal.microbiology.service.MicroCaseMutationGuard.requireMutable(c);
+        MicroCaseMutationGuard.requireMutable(c);
     }
 
     public void requireAnotherValidator(Analysis analysis, String actor) {

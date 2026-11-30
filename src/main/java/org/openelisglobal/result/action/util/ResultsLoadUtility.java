@@ -85,6 +85,7 @@ import org.openelisglobal.result.valueholder.ResultSignature;
 import org.openelisglobal.resultlimit.service.ResultLimitService;
 import org.openelisglobal.resultlimit.valueholder.ResultLimitSelection;
 import org.openelisglobal.resultlimits.valueholder.ResultLimit;
+import org.openelisglobal.resultvalidation.service.ResultSelfValidationPolicy;
 import org.openelisglobal.resultvalidation.util.ValidationSignals;
 import org.openelisglobal.sample.service.SampleService;
 import org.openelisglobal.sample.valueholder.Sample;
@@ -140,7 +141,7 @@ public class ResultsLoadUtility {
     @Autowired
     private PatientService patientService;
     @Autowired
-    private org.openelisglobal.resultvalidation.service.ResultSelfValidationPolicy selfValidationPolicy;
+    private ResultSelfValidationPolicy selfValidationPolicy;
     @Autowired
     private ResultService resultService;
     @Autowired
@@ -1189,7 +1190,8 @@ public class ResultsLoadUtility {
         testItem.setTestKitInventoryId(testKitInventoryId);
         testItem.setTestKitInactive(testKitInactive);
         testItem.setReadOnly(isReadOnly(isConclusion, isCD4Conclusion) && result != null && result.getId() != null);
-        testItem.setLockedMicrobiologyCaseId(selfValidationPolicy.lockedCaseId(analysis.getId()));
+        testItem.setLockedMicrobiologyCaseId(
+                result != null && result.getId() != null ? selfValidationPolicy.lockedCaseId(analysis.getId()) : null);
         testItem.setReferralId(referralId);
         testItem.setReferredOut(!GenericValidator.isBlankOrNull(referralId) && !referralCanceled);
         testItem.setShadowReferredOut(testItem.isReferredOut());
