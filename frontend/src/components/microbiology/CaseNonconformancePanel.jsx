@@ -13,6 +13,7 @@ import {
 import { useIntl } from "react-intl";
 import MicrobiologyService from "./MicrobiologyService";
 import { formatMicrobiologyEnum } from "./MicrobiologyLabels";
+import { useOnline } from "./OfflineNotice";
 import SearchableSelect from "../common/SearchableSelect";
 import { RequiredMarker, requiredProps } from "../common/RequiredMarker";
 
@@ -44,6 +45,7 @@ const CaseNonconformancePanel = ({
   onCancel,
 }) => {
   const intl = useIntl();
+  const online = useOnline();
   const lostMode = mode === "mark-lost";
   const [categories, setCategories] = useState([]);
   const [reportingUnits, setReportingUnits] = useState([]);
@@ -525,6 +527,7 @@ const CaseNonconformancePanel = ({
             disabled={
               loading ||
               saving ||
+              !online ||
               loadingRetest ||
               lostConfigurationMissing ||
               retestSelectionMissing

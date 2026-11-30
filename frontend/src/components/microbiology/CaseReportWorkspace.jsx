@@ -19,6 +19,7 @@ import {
   Tile,
 } from "@carbon/react";
 import CaseReleaseActions from "./CaseReleaseActions";
+import { useOnline } from "./OfflineNotice";
 
 export function MicrobiologyReportBlock({ report }) {
   const intl = useIntl(),
@@ -161,6 +162,7 @@ export function MicrobiologyReportBlock({ report }) {
 export default function CaseReportWorkspace({ detail, service, onChanged }) {
   const intl = useIntl(),
     t = (key) => intl.formatMessage({ id: `microbiology.m6.${key}` });
+  const online = useOnline();
   const [state, setState] = useState(null),
     [versionId, setVersionId] = useState(""),
     [error, setError] = useState(""),
@@ -277,7 +279,7 @@ export default function CaseReportWorkspace({ detail, service, onChanged }) {
                     id={`report-selection-${test.analysisId}`}
                     labelText={test.testName}
                     checked={test.selectedForReport}
-                    disabled={busy}
+                    disabled={busy || !online}
                     onChange={(_, { checked }) =>
                       select(test.analysisId, checked)
                     }

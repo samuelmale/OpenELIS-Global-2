@@ -12,6 +12,7 @@ import {
 import { useIntl } from "react-intl";
 import { formatMicrobiologyEnum } from "./MicrobiologyLabels";
 import MicrobiologyService from "./MicrobiologyService";
+import { useOnline } from "./OfflineNotice";
 
 const TARGET_TYPES = ["CASE", "ISOLATE", "SAMPLE_ITEM", "RESULT"];
 const METHOD_OPTIONS = ["PHONE", "SMS", "IN_PERSON", "EMAIL"];
@@ -37,6 +38,7 @@ const CriticalCommunicationPanel = ({
   onEntryComplete,
 }) => {
   const intl = useIntl();
+  const online = useOnline();
   // i18n-keys: microbiology.critical.outcomes.*
   const outcomeLabel = (value) =>
     intl.formatMessage({ id: `microbiology.critical.outcomes.${value}` });
@@ -327,7 +329,7 @@ const CriticalCommunicationPanel = ({
             <div>
               <Button
                 onClick={logCommunication}
-                disabled={saving || isReadOnly}
+                disabled={saving || isReadOnly || !online}
               >
                 {intl.formatMessage({ id: "microbiology.critical.log" })}
               </Button>
@@ -399,7 +401,12 @@ const CriticalCommunicationPanel = ({
                     />
                     <Button
                       onClick={() => close(communication.id)}
-                      disabled={saving || isReadOnly || !resolutionNote.trim()}
+                      disabled={
+                        saving ||
+                        isReadOnly ||
+                        !online ||
+                        !resolutionNote.trim()
+                      }
                     >
                       {intl.formatMessage({
                         id: "microbiology.critical.resolveFollowUp",

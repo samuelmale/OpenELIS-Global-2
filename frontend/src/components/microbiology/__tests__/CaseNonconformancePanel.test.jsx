@@ -269,3 +269,15 @@ describe("CaseNonconformancePanel", () => {
     expect(screen.getByRole("button", { name: "Mark lost" })).toBeDisabled();
   });
 });
+it("keeps Report NCE disabled while the browser is offline", async () => {
+  const onLine = vi
+    .spyOn(window.navigator, "onLine", "get")
+    .mockReturnValue(false);
+  try {
+    renderPanel();
+    expect(await screen.findByLabelText(/^Category/)).toHaveValue("10");
+    expect(screen.getByRole("button", { name: "Report NCE" })).toBeDisabled();
+  } finally {
+    onLine.mockRestore();
+  }
+});

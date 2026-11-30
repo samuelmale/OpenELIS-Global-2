@@ -18,6 +18,7 @@ import {
   TextInput,
 } from "@carbon/react";
 import { labTimestamp } from "./MicrobiologyTime";
+import { useOnline } from "./OfflineNotice";
 
 const qcStatusType = (status) =>
   status === "PASSED" ? "green" : status === "FAILED" ? "red" : "gray";
@@ -30,6 +31,7 @@ export default function CaseAstRunQc({
   reloadKey,
 }) {
   const intl = useIntl();
+  const online = useOnline();
   const [view, setView] = useState(null);
   const [open, setOpen] = useState(false);
   const [controlLotId, setControlLotId] = useState("");
@@ -210,7 +212,7 @@ export default function CaseAstRunQc({
           primaryButtonText={t("microbiology.astQc.save")}
           secondaryButtonText={t("common.cancel")}
           primaryButtonDisabled={
-            saving || !controlLotId || missingRange || invalidValue
+            saving || !online || !controlLotId || missingRange || invalidValue
           }
           onRequestClose={() => setOpen(false)}
           onSecondarySubmit={() => setOpen(false)}

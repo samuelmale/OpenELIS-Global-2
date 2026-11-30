@@ -14,6 +14,7 @@ import MacroTextArea from "../common/textMacro/MacroTextArea";
 import { formatMicrobiologyEnum } from "./MicrobiologyLabels";
 import MicrobiologyService from "./MicrobiologyService";
 import { MicrobiologyReportBlock } from "./CaseReportWorkspace";
+import { useOnline } from "./OfflineNotice";
 
 const isErrorResponse = (response) =>
   response?.status === 0 || response?.status >= 400;
@@ -27,6 +28,7 @@ const AmendmentHistoryPanel = ({
   canAmend = true,
 }) => {
   const intl = useIntl();
+  const online = useOnline();
   const headingRef = useRef(null);
   const [amendments, setAmendments] = useState([]);
   const [reportVersions, setReportVersions] = useState([]);
@@ -174,7 +176,7 @@ const AmendmentHistoryPanel = ({
               <>
                 <Button
                   kind="danger--tertiary"
-                  disabled={saving || !reason.trim()}
+                  disabled={saving || !online || !reason.trim()}
                   onClick={() =>
                     runAction(
                       () =>
@@ -190,7 +192,7 @@ const AmendmentHistoryPanel = ({
                   })}
                 </Button>
                 <Button
-                  disabled={saving}
+                  disabled={saving || !online}
                   onClick={() =>
                     runAction(
                       () => service.releaseAmendedReport(caseId),
@@ -205,7 +207,7 @@ const AmendmentHistoryPanel = ({
               </>
             ) : (
               <Button
-                disabled={saving || !reason.trim()}
+                disabled={saving || !online || !reason.trim()}
                 onClick={() =>
                   runAction(
                     () =>

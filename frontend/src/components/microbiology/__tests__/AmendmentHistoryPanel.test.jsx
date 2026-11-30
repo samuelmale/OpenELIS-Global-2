@@ -261,3 +261,21 @@ it("calls a partial report version Partial", async () => {
   expect(await screen.findByText("Partial")).toBeInTheDocument();
   expect(screen.queryByText("Preliminary")).not.toBeInTheDocument();
 });
+it("keeps Open amendment disabled while the browser is offline", async () => {
+  const onLine = vi
+    .spyOn(window.navigator, "onLine", "get")
+    .mockReturnValue(false);
+  try {
+    renderPanel({ service: baseService() });
+    const openButton = await screen.findByRole("button", {
+      name: "Open amendment",
+    });
+    await userEvent.type(
+      screen.getByLabelText("Amendment reason"),
+      "Correct organism identification",
+    );
+    expect(openButton).toBeDisabled();
+  } finally {
+    onLine.mockRestore();
+  }
+});

@@ -1240,3 +1240,15 @@ it("words an expert rule override from the rule, not from the stored audit reaso
     screen.queryByText("Expert rule: Klebsiella, Ampicillin always R"),
   ).not.toBeInTheDocument();
 });
+it("keeps the AST action Save disabled while the browser is offline", async () => {
+  const onLine = vi
+    .spyOn(window.navigator, "onLine", "get")
+    .mockReturnValue(false);
+  try {
+    const { indication, save } = await startDialog();
+    fireEvent.change(indication, { target: { value: "MENINGITIS" } });
+    expect(save).toBeDisabled();
+  } finally {
+    onLine.mockRestore();
+  }
+});

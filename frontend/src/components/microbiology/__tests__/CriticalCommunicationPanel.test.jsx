@@ -297,3 +297,16 @@ describe("CriticalCommunicationPanel", () => {
     );
   });
 });
+it("keeps Log communication disabled while the browser is offline", async () => {
+  const onLine = vi
+    .spyOn(window.navigator, "onLine", "get")
+    .mockReturnValue(false);
+  try {
+    renderPanel({ getCriticalCommunications: vi.fn().mockResolvedValue([]) });
+    expect(
+      await screen.findByRole("button", { name: "Log communication" }),
+    ).toBeDisabled();
+  } finally {
+    onLine.mockRestore();
+  }
+});

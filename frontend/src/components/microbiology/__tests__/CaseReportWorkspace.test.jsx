@@ -310,3 +310,35 @@ it("offers no partial release before any result is validated", async () => {
     await screen.findByRole("button", { name: t("partialRelease") }),
   ).toBeDisabled();
 });
+it("keeps the report result selection disabled while the browser is offline", async () => {
+  const onLine = vi
+    .spyOn(window.navigator, "onLine", "get")
+    .mockReturnValue(false);
+  try {
+    render(
+      <IntlProvider locale="en" messages={messages}>
+        <CaseReportWorkspace
+          detail={{ id: "c1", canWrite: true, canValidate: true }}
+          service={{
+            getReport: vi.fn().mockResolvedValue(report()),
+            getReportVersions: vi.fn().mockResolvedValue([]),
+            getReadiness: vi
+              .fn()
+              .mockResolvedValue({ blockers: [], finalReleaseReady: false }),
+            getTests: vi.fn().mockResolvedValue([
+              {
+                analysisId: "t1",
+                testName: "Gram stain",
+                reportable: true,
+                selectedForReport: true,
+              },
+            ]),
+          }}
+        />
+      </IntlProvider>,
+    );
+    expect(await screen.findByLabelText("Gram stain")).toBeDisabled();
+  } finally {
+    onLine.mockRestore();
+  }
+});

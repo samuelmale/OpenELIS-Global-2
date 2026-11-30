@@ -3,6 +3,7 @@ import ReagentUsageHistory from "./ReagentUsageHistory";
 import CaseAstRunQc from "./CaseAstRunQc";
 import { labTimestamp } from "./MicrobiologyTime";
 import ContainerLabelButton from "./ContainerLabelButton";
+import { useOnline } from "./OfflineNotice";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import MacroTextArea from "../common/textMacro/MacroTextArea";
@@ -71,6 +72,7 @@ export default function CaseAstWorkspace({
   onEntryActionConsumed,
 }) {
   const intl = useIntl();
+  const online = useOnline();
   const { userSessionDetails } = useContext(UserSessionDetailsContext);
   const canListAnalyzers = [
     Roles.ANALYSER_IMPORT,
@@ -802,6 +804,7 @@ export default function CaseAstWorkspace({
           )}
           primaryButtonDisabled={
             busy ||
+            !online ||
             invalid ||
             (draft.action === "start" &&
               draft.awaitAnalyzerResults &&
