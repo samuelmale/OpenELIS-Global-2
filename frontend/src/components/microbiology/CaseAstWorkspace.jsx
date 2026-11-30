@@ -587,6 +587,7 @@ export default function CaseAstWorkspace({
                                         disabled={
                                           !(canEnter || canValidate) ||
                                           busy ||
+                                          !online ||
                                           [
                                             "INVALIDATED",
                                             "CANCELLED",
@@ -733,7 +734,7 @@ export default function CaseAstWorkspace({
                   <Button
                     size="sm"
                     kind="ghost"
-                    disabled={busy}
+                    disabled={busy || !online}
                     onClick={() =>
                       reportAction({
                         action: "report-reset",

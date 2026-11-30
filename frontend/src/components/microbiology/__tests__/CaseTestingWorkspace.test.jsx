@@ -669,6 +669,21 @@ describe("culture test chooser", () => {
       onLine.mockRestore();
     }
   });
+  test("keeps the Gram stain shortcut disabled while the browser is offline", async () => {
+    const onLine = vi
+      .spyOn(window.navigator, "onLine", "get")
+      .mockReturnValue(false);
+    try {
+      await openCulture(cultureApi());
+      expect(
+        screen.getByRole("button", {
+          name: messages["microbiology.culture.gramStain"],
+        }),
+      ).toBeDisabled();
+    } finally {
+      onLine.mockRestore();
+    }
+  });
 });
 
 it("honors the worklist setup action through the shared chooser and records the selected row outcome", async () => {

@@ -1252,3 +1252,21 @@ it("keeps the AST action Save disabled while the browser is offline", async () =
     onLine.mockRestore();
   }
 });
+it("keeps the report ticks and the reset disabled while the browser is offline", async () => {
+  const onLine = vi
+    .spyOn(window.navigator, "onLine", "get")
+    .mockReturnValue(false);
+  try {
+    const data = ticks();
+    data.isolates[0].runs[0].orderedAntibiotics[0].reportManual = true;
+    show(data);
+    expect(
+      await screen.findByRole("checkbox", { name: "Report Ampicillin" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: t("action.report-reset") }),
+    ).toBeDisabled();
+  } finally {
+    onLine.mockRestore();
+  }
+});
