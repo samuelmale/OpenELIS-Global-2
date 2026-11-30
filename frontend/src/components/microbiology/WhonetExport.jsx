@@ -862,8 +862,10 @@ const WhonetExport = ({ service = defaultService, now }) => {
                             </TableRow>
                           </TableHead>
                           <TableBody>
-                            {leftOut.map((item) => (
-                              <TableRow key={item.accessionNumber}>
+                            {leftOut.map((item, index) => (
+                              <TableRow
+                                key={`${index}-${item.accessionNumber}`}
+                              >
                                 <TableCell>{item.accessionNumber}</TableCell>
                                 <TableCell>
                                   {item.programName ||

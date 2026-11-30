@@ -578,3 +578,39 @@ describe("WhonetExport left-out cases", () => {
     expect(screen.queryByText(/not in this export/)).toBeNull();
   });
 });
+
+it("lists two left-out cases that share a lab number", async () => {
+  renderExport(
+    createService({
+      getWhonetPreview: vi.fn().mockResolvedValue({
+        ...preview,
+        leftOutCases: [
+          {
+            accessionNumber: "26-000200",
+            programName: "Blood culture",
+            reportingTrack: null,
+            reason: "NO_REPORTING_TRACK",
+          },
+          {
+            accessionNumber: "26-000200",
+            programName: "Urine culture",
+            reportingTrack: "Urine",
+            reason: "TRACK_NOT_EXPORTED",
+          },
+        ],
+      }),
+    }),
+  );
+
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "2 finalized cases are not in this export",
+    }),
+  );
+  const rows = within(
+    screen.getByRole("table", { name: "Finalized cases left out" }),
+  ).getAllByRole("row");
+  expect(rows).toHaveLength(3);
+  expect(rows[1]).toHaveTextContent("Blood culture");
+  expect(rows[2]).toHaveTextContent("Urine culture");
+});
