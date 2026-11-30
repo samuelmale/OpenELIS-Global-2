@@ -29,5 +29,6 @@ public class MicroWhonetPreviewForm {
     public int excludedRows;
     public boolean canGenerate;
     public List<MicroWhonetWarningForm> warnings = new ArrayList<>();
+    public List<MicroWhonetLeftOutCaseForm> leftOutCases = new ArrayList<>();
     public List<MicroWhonetPreviewRowForm> rows = new ArrayList<>();
 }

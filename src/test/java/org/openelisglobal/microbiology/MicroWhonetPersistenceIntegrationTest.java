@@ -2,6 +2,7 @@ package org.openelisglobal.microbiology;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import jakarta.persistence.EntityManager;
@@ -20,6 +21,7 @@ import org.openelisglobal.microbiology.dao.MicroCaseDAO;
 import org.openelisglobal.microbiology.dao.MicroWhonetExportRunDAO;
 import org.openelisglobal.microbiology.fixture.MicrobiologyTestFixtures;
 import org.openelisglobal.microbiology.form.MicroWhonetExportQueryForm;
+import org.openelisglobal.microbiology.form.MicroWhonetLeftOutCaseForm;
 import org.openelisglobal.microbiology.form.MicroWhonetPreviewForm;
 import org.openelisglobal.microbiology.form.MicrobiologyUatScenarioForm;
 import org.openelisglobal.microbiology.form.MicrobiologyUatScenarioRequestForm;
@@ -148,6 +150,37 @@ public class MicroWhonetPersistenceIntegrationTest extends BaseWebContextSensiti
         MicroWhonetPreviewForm preview = reportService.previewMicrobiologyExport(exportQuery);
         assertTrue(preview.rows.stream().noneMatch(row -> scenario.accessionNumber.equals(row.accessionNumber)));
         assertEquals(0, preview.totalCases);
+    }
+
+    @Test
+    public void aCaseNoExportedTrackCoversIsListedWithTheReason() {
+        Timestamp collectionDate = Timestamp.valueOf("2026-07-14 09:00:00");
+        MicrobiologyUatScenarioForm scenario = releasedCase(collectionDate);
+        MicroWhonetExportQueryForm exportQuery = exportQuery(scenario, collectionDate);
+        WHONetReportServiceImpl reportService = new WHONetReportServiceImpl(datasetService, exportRunDAO);
+        assertTrue(reportService.previewMicrobiologyExport(exportQuery).leftOutCases.isEmpty());
+
+        String programId = caseDAO.get(scenario.caseId).orElseThrow().getProgramId();
+        String programName = jdbcTemplate.queryForObject(
+                "SELECT name FROM clinlims.program WHERE id = CAST(? AS numeric)", String.class, programId);
+        jdbcTemplate.update("UPDATE clinlims.program SET reporting_track_id = NULL WHERE id = CAST(? AS numeric)",
+                programId);
+        List<MicroWhonetLeftOutCaseForm> leftOut = reportService.previewMicrobiologyExport(exportQuery).leftOutCases;
+        assertEquals(1, leftOut.size());
+        assertEquals(scenario.accessionNumber, leftOut.get(0).accessionNumber);
+        assertEquals(programName, leftOut.get(0).programName);
+        assertNull(leftOut.get(0).reportingTrack);
+        assertEquals("NO_REPORTING_TRACK", leftOut.get(0).reason);
+
+        jdbcTemplate.update("INSERT INTO clinlims.dictionary (id, dict_entry, is_active, lastupdated)"
+                + " VALUES (nextval('clinlims.dictionary_seq'), 'TB', 'Y', NOW())");
+        jdbcTemplate.update("UPDATE clinlims.program SET reporting_track_id = currval('clinlims.dictionary_seq')"
+                + " WHERE id = CAST(? AS numeric)", programId);
+        leftOut = reportService.previewMicrobiologyExport(exportQuery).leftOutCases;
+        assertEquals(1, leftOut.size());
+        assertEquals(scenario.accessionNumber, leftOut.get(0).accessionNumber);
+        assertEquals("TB", leftOut.get(0).reportingTrack);
+        assertEquals("TRACK_NOT_EXPORTED", leftOut.get(0).reason);
     }
 
     private MicrobiologyUatScenarioForm releasedCase(Timestamp collectionDate) {

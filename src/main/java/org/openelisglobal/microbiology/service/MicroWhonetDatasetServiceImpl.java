@@ -27,6 +27,7 @@ import org.openelisglobal.microbiology.dao.MicroWorklistContextDAO;
 import org.openelisglobal.microbiology.form.MicroWhonetExportQueryForm;
 import org.openelisglobal.microbiology.form.MicroWhonetFilterOptionForm;
 import org.openelisglobal.microbiology.form.MicroWhonetFilterOptionsForm;
+import org.openelisglobal.microbiology.form.MicroWhonetLeftOutCaseForm;
 import org.openelisglobal.microbiology.form.MicroWhonetPatientContext;
 import org.openelisglobal.microbiology.form.MicroWhonetPreviewForm;
 import org.openelisglobal.microbiology.form.MicroWhonetPreviewRowForm;
@@ -257,6 +258,7 @@ public class MicroWhonetDatasetServiceImpl implements MicroWhonetDatasetService 
         preview.excludedRows = excludedRows;
         preview.canGenerate = !exportRows.isEmpty();
         preview.warnings.addAll(warnings.values());
+        preview.leftOutCases.addAll(population.leftOut);
         int first = Math.min((query.page - 1) * query.pageSize, previewRows.size());
         int last = Math.min(first + query.pageSize, previewRows.size());
         preview.rows.addAll(previewRows.subList(first, last));
@@ -406,7 +408,7 @@ public class MicroWhonetDatasetServiceImpl implements MicroWhonetDatasetService 
     private Population loadPopulation(NormalizedQuery query) {
         List<MicroCase> cases = caseDAO.getFinalizedByCollectionDateRange(query.fromInclusive, query.toExclusive);
         if (cases.isEmpty()) {
-            return new Population(List.of(), Map.of(), List.of(), Map.of(), Map.of());
+            return new Population(List.of(), Map.of(), List.of(), Map.of(), Map.of(), List.of());
         }
         Set<String> eqa = Set.copyOf(surveillance.eqaCaseIds(cases.stream().map(MicroCase::getId).toList()));
         cases = cases.stream().filter(c -> !eqa.contains(c.getId())).toList();
@@ -414,6 +416,21 @@ public class MicroWhonetDatasetServiceImpl implements MicroWhonetDatasetService 
                 .collect(Collectors.toMap(v -> (String) v[0], Function.identity()));
         Set<String> tracks = java.util.Arrays.stream(reportingTracks.split(",")).map(String::trim)
                 .collect(Collectors.toSet());
+        List<MicroWhonetLeftOutCaseForm> leftOut = new ArrayList<>();
+        for (MicroCase microCase : cases) {
+            Object[] meta = metadata.get(microCase.getId());
+            if (meta == null || tracks.contains(meta[2])
+                    || (!query.includeEnvironmentalIsolates && org.openelisglobal.common.domain.Domain
+                            .fromRaw((String) meta[1]) == org.openelisglobal.common.domain.Domain.ENVIRONMENTAL))
+                continue;
+            MicroWhonetLeftOutCaseForm left = new MicroWhonetLeftOutCaseForm();
+            left.accessionNumber = (String) meta[7];
+            left.programName = (String) meta[8];
+            left.reportingTrack = (String) meta[2];
+            left.reason = meta[2] == null ? "NO_REPORTING_TRACK" : "TRACK_NOT_EXPORTED";
+            leftOut.add(left);
+        }
+        leftOut.sort(Comparator.comparing(left -> safe(left.accessionNumber)));
         cases = cases.stream()
                 .filter(c -> metadata.containsKey(c.getId()) && tracks.contains(metadata.get(c.getId())[2]))
                 .filter(c -> query.includeEnvironmentalIsolates || org.openelisglobal.common.domain.Domain.fromRaw(
@@ -472,7 +489,7 @@ public class MicroWhonetDatasetServiceImpl implements MicroWhonetDatasetService 
                 .distinct().sorted().toList();
         List<MicroOrganism> organisms = organismIds.isEmpty() ? List.of() : organismDAO.getByIds(organismIds);
         Map<String, MicroOrganism> organismsById = indexBy(organisms, MicroOrganism::getId);
-        return new Population(cases, isolatesByCase, allIsolates, contextsByCase, organismsById);
+        return new Population(cases, isolatesByCase, allIsolates, contextsByCase, organismsById, leftOut);
     }
 
     private NormalizedQuery normalize(MicroWhonetExportQueryForm query) {
@@ -795,7 +812,7 @@ public class MicroWhonetDatasetServiceImpl implements MicroWhonetDatasetService 
 
     private record Population(List<MicroCase> cases, Map<String, List<MicroIsolate>> isolatesByCase,
             List<MicroIsolate> allIsolates, Map<String, PatientContext> contextsByCase,
-            Map<String, MicroOrganism> organismsById) {
+            Map<String, MicroOrganism> organismsById, List<MicroWhonetLeftOutCaseForm> leftOut) {
     }
 
     private record Candidate(MicroCase microCase, MicroIsolate isolate, PatientContext context, String specimenTypeId,

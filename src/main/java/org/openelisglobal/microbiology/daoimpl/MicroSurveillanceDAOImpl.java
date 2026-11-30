@@ -18,8 +18,8 @@ public class MicroSurveillanceDAOImpl extends BaseDAOImpl<MicroCase, String> imp
         if (ids.isEmpty())
             return List.of();
         return entityManager.createQuery(
-                "select c.id, s.domain, track.dictEntry, site.code, site.name, site.gpsLatitude, site.gpsLongitude"
-                        + " from MicroCase c join Sample s on s.id = c.sampleId"
+                "select c.id, s.domain, track.dictEntry, site.code, site.name, site.gpsLatitude, site.gpsLongitude,"
+                        + " s.accessionNumber, p.programName" + " from MicroCase c join Sample s on s.id = c.sampleId"
                         + " left join Program p on p.id = c.programId left join Dictionary track on track.id = p.reportingTrackId"
                         + " left join VectorSamplingSite site on site.id = c.siteId where c.id in (:ids)",
                 Object[].class).setParameter("ids", ids).getResultList();
