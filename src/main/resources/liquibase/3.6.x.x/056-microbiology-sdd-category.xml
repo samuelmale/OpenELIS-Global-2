@@ -30,4 +30,22 @@
    </sql>
   </rollback>
  </changeSet>
+
+ <changeSet id="OGC-1648-ast-reading-sdd-instrument-interpretation" author="openelisglobal">
+  <comment>An analyzer can report a reading as susceptible dose-dependent.</comment>
+  <sql>
+   ALTER TABLE clinlims.micro_ast_reading DROP CONSTRAINT micro_ast_reading_instrument_interp_chk;
+   ALTER TABLE clinlims.micro_ast_reading ADD CONSTRAINT micro_ast_reading_instrument_interp_chk
+    CHECK (instrument_interpretation IS NULL OR instrument_interpretation IN
+     ('SUSCEPTIBLE', 'SUSCEPTIBLE_DOSE_DEPENDENT', 'INTERMEDIATE', 'RESISTANT', 'NO_BREAKPOINT'));
+  </sql>
+  <rollback>
+   <sql>
+    ALTER TABLE clinlims.micro_ast_reading DROP CONSTRAINT micro_ast_reading_instrument_interp_chk;
+    ALTER TABLE clinlims.micro_ast_reading ADD CONSTRAINT micro_ast_reading_instrument_interp_chk
+     CHECK (instrument_interpretation IS NULL OR instrument_interpretation IN
+      ('SUSCEPTIBLE', 'INTERMEDIATE', 'RESISTANT', 'NO_BREAKPOINT'));
+   </sql>
+  </rollback>
+ </changeSet>
 </databaseChangeLog>
