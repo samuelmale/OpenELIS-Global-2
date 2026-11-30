@@ -174,3 +174,21 @@ it("turns Place off and says why when the network drops with the dialog open", a
     onLine.mockRestore();
   }
 });
+it("says the incoming results could not be loaded instead of a placing failure", async () => {
+  render(
+    <IntlProvider locale="en" messages={messages}>
+      <CaseIncomingWorkspace
+        detail={{ id: "case", canWrite: true, samples: [] }}
+        service={{
+          getIncoming: vi.fn().mockRejectedValue(new Error("offline")),
+        }}
+      />
+    </IntlProvider>,
+  );
+  expect(
+    await screen.findByText(messages["microbiology.incoming.loadError"]),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(messages["microbiology.incoming.error"]),
+  ).toBeNull();
+});

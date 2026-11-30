@@ -279,3 +279,14 @@ it("keeps Open amendment disabled while the browser is offline", async () => {
     onLine.mockRestore();
   }
 });
+it("says the amendment history could not be loaded instead of an action failure", async () => {
+  const service = baseService();
+  service.getCaseAmendments.mockRejectedValue(new Error("offline"));
+  renderPanel({ service });
+  expect(
+    await screen.findByText("Unable to load microbiology case"),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(messages["microbiology.amendment.actionError"]),
+  ).toBeNull();
+});

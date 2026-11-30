@@ -100,7 +100,7 @@ export default function CaseAstWorkspace({
           );
       })
       .catch(() => {
-        if (live) setError(true);
+        if (live) setError("load");
       });
     return () => {
       live = false;
@@ -122,7 +122,7 @@ export default function CaseAstWorkspace({
         }
       })
       .catch(() => {
-        if (live) setError(true);
+        if (live) setError("load");
       });
     return () => {
       live = false;
@@ -146,7 +146,7 @@ export default function CaseAstWorkspace({
         }
       })
       .catch(() => {
-        if (live) setError(true);
+        if (live) setError("load");
       });
     return () => {
       live = false;
@@ -319,9 +319,11 @@ export default function CaseAstWorkspace({
   const errorKey =
     typeof error === "string" ? `microbiology.m6.error.${error}` : "";
   const errorMessage =
-    errorKey && intl.messages[errorKey]
-      ? intl.formatMessage({ id: errorKey })
-      : error?.localized || t("saveError");
+    error === "load"
+      ? intl.formatMessage({ id: "microbiology.case.loadError" })
+      : errorKey && intl.messages[errorKey]
+        ? intl.formatMessage({ id: errorKey })
+        : error?.localized || t("saveError");
   return (
     <Stack gap={5}>
       <h3>{t("ast")}</h3>
@@ -417,7 +419,7 @@ export default function CaseAstWorkspace({
                         service
                           .getAstWorkspace(detail.id)
                           .then(setData)
-                          .catch(() => setError(true))
+                          .catch(() => setError("load"))
                       }
                     />
                     {run.status === "QC_FAILED" && (

@@ -188,7 +188,7 @@ export default function CaseReportWorkspace({ detail, service, onChanged }) {
         }
       })
       .catch(() => {
-        if (live) setError("saveError");
+        if (live) setError("load");
       });
     return () => {
       live = false;
@@ -201,7 +201,7 @@ export default function CaseReportWorkspace({ detail, service, onChanged }) {
       setVersionId(next.versions[next.versions.length - 1].id);
       onChanged?.();
     } catch {
-      setError("saveError");
+      setError("load");
     }
   };
   const select = async (analysisId, selected) => {
@@ -246,7 +246,11 @@ export default function CaseReportWorkspace({ detail, service, onChanged }) {
       {error && (
         <InlineNotification
           kind="error"
-          title={t("saveError")}
+          title={
+            error === "load"
+              ? intl.formatMessage({ id: "microbiology.case.loadError" })
+              : t("saveError")
+          }
           hideCloseButton
         />
       )}

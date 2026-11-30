@@ -48,7 +48,7 @@ const OrderDetailPanel = ({
         }
       })
       .catch(() => {
-        if (active) setError(true);
+        if (active) setError("load");
       });
     return () => {
       active = false;
@@ -145,7 +145,10 @@ const OrderDetailPanel = ({
               kind="error"
               hideCloseButton
               title={intl.formatMessage({
-                id: "microbiology.case.contextSaveError",
+                id:
+                  error === "load"
+                    ? "microbiology.case.loadError"
+                    : "microbiology.case.contextSaveError",
               })}
             />
           )}

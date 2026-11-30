@@ -342,3 +342,22 @@ it("keeps the report result selection disabled while the browser is offline", as
     onLine.mockRestore();
   }
 });
+it("says the report section could not be loaded instead of a save failure", async () => {
+  render(
+    <IntlProvider locale="en" messages={messages}>
+      <CaseReportWorkspace
+        detail={{ id: "c1", canWrite: true, canValidate: true }}
+        service={{
+          getReport: vi.fn().mockRejectedValue(new Error("offline")),
+          getReadiness: vi.fn().mockResolvedValue({ blockers: [] }),
+          getReportVersions: vi.fn().mockResolvedValue([]),
+          getTests: vi.fn().mockResolvedValue([]),
+        }}
+      />
+    </IntlProvider>,
+  );
+  expect(
+    await screen.findByText("Unable to load microbiology case"),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(t("saveError"))).toBeNull();
+});

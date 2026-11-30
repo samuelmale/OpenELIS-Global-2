@@ -1270,3 +1270,19 @@ it("keeps the report ticks and the reset disabled while the browser is offline",
     onLine.mockRestore();
   }
 });
+it("says the AST section could not be loaded instead of a save failure", async () => {
+  render(
+    <IntlProvider locale="en" messages={messages}>
+      <CaseAstWorkspace
+        detail={{ id: "c1", canWrite: true, canValidate: true }}
+        service={{
+          getAstWorkspace: vi.fn().mockRejectedValue(new Error("offline")),
+        }}
+      />
+    </IntlProvider>,
+  );
+  expect(
+    await screen.findByText("Unable to load microbiology case"),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(t("saveError"))).toBeNull();
+});

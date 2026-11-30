@@ -177,3 +177,16 @@ describe("OrderDetailPanel", () => {
     ).not.toBeInTheDocument();
   });
 });
+it("says the patient origins could not be loaded instead of a save failure", async () => {
+  renderPanel({
+    service: {
+      getPatientOrigins: vi.fn().mockRejectedValue(new Error("offline")),
+    },
+  });
+  expect(
+    await screen.findByText("Unable to load microbiology case"),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(messages["microbiology.case.contextSaveError"]),
+  ).toBeNull();
+});

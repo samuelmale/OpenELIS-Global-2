@@ -19,6 +19,8 @@ import { useOnline } from "./OfflineNotice";
 const isErrorResponse = (response) =>
   response?.status === 0 || response?.status >= 400;
 
+const HISTORY_LOAD_FAILED = "AMENDMENT_HISTORY_LOAD_FAILED";
+
 const AmendmentHistoryPanel = ({
   caseId,
   finalReleaseState,
@@ -65,9 +67,9 @@ const AmendmentHistoryPanel = ({
         setAmendments(Array.isArray(amendmentHistory) ? amendmentHistory : []);
         setReportVersions(Array.isArray(versions) ? versions : []);
       })
-      .catch((loadError) => {
+      .catch(() => {
         if (mounted) {
-          setError(loadError?.message || "AMENDMENT_HISTORY_LOAD_FAILED");
+          setError(HISTORY_LOAD_FAILED);
         }
       });
     return () => {
@@ -152,9 +154,16 @@ const AmendmentHistoryPanel = ({
           lowContrast
           hideCloseButton
           title={intl.formatMessage({
-            id: "microbiology.amendment.actionError",
+            id:
+              error === HISTORY_LOAD_FAILED
+                ? "microbiology.case.loadError"
+                : "microbiology.amendment.actionError",
           })}
-          subtitle={formatMicrobiologyEnum(error, intl)}
+          subtitle={
+            error === HISTORY_LOAD_FAILED
+              ? undefined
+              : formatMicrobiologyEnum(error, intl)
+          }
         />
       )}
 
