@@ -17,6 +17,10 @@ import java.util.UUID;
 import org.junit.Before;
 import org.junit.Test;
 import org.openelisglobal.BaseWebContextSensitiveTest;
+import org.openelisglobal.dictionary.service.DictionaryService;
+import org.openelisglobal.dictionary.valueholder.Dictionary;
+import org.openelisglobal.eqa.service.SampleEQAService;
+import org.openelisglobal.eqa.valueholder.SampleEQA;
 import org.openelisglobal.microbiology.dao.MicroCaseDAO;
 import org.openelisglobal.microbiology.dao.MicroWhonetExportRunDAO;
 import org.openelisglobal.microbiology.fixture.MicrobiologyTestFixtures;
@@ -37,6 +41,8 @@ import org.openelisglobal.microbiology.valueholder.MicroIsolate;
 import org.openelisglobal.microbiology.valueholder.MicroIsolateIdentificationStatus;
 import org.openelisglobal.microbiology.valueholder.MicroIsolateSignificance;
 import org.openelisglobal.microbiology.valueholder.MicroWhonetExportRun;
+import org.openelisglobal.program.service.ProgramService;
+import org.openelisglobal.program.valueholder.Program;
 import org.openelisglobal.reports.service.MicroWhonetExportResult;
 import org.openelisglobal.reports.service.WHONetReportServiceImpl;
 import org.openelisglobal.sampleitem.service.SampleItemService;
@@ -66,6 +72,15 @@ public class MicroWhonetPersistenceIntegrationTest extends BaseWebContextSensiti
 
     @Autowired
     private MicroWhonetDatasetService datasetService;
+
+    @Autowired
+    private SampleEQAService sampleEQAService;
+
+    @Autowired
+    private ProgramService programService;
+
+    @Autowired
+    private DictionaryService dictionaryService;
 
     @Autowired
     private MicroCaseDAO caseDAO;
@@ -141,11 +156,11 @@ public class MicroWhonetPersistenceIntegrationTest extends BaseWebContextSensiti
         assertTrue(reportService.previewMicrobiologyExport(exportQuery).rows.stream()
                 .anyMatch(row -> scenario.accessionNumber.equals(row.accessionNumber)));
 
-        String sampleId = caseDAO.get(scenario.caseId).orElseThrow().getSampleId();
-        jdbcTemplate.update(
-                "INSERT INTO clinlims.sample_eqa (id, sample_id, is_eqa_sample, eqa_priority, sys_user_id,"
-                        + " last_updated) VALUES (nextval('clinlims.sample_eqa_seq'), ?, true, 'STANDARD', ?, NOW())",
-                Long.valueOf(sampleId), scenarioActor);
+        SampleEQA eqa = new SampleEQA();
+        eqa.setSampleId(Long.valueOf(caseDAO.get(scenario.caseId).orElseThrow().getSampleId()));
+        eqa.setIsEqaSample(true);
+        eqa.setSysUserId(scenarioActor);
+        sampleEQAService.insert(eqa);
 
         MicroWhonetPreviewForm preview = reportService.previewMicrobiologyExport(exportQuery);
         assertTrue(preview.rows.stream().noneMatch(row -> scenario.accessionNumber.equals(row.accessionNumber)));
@@ -160,11 +175,11 @@ public class MicroWhonetPersistenceIntegrationTest extends BaseWebContextSensiti
         WHONetReportServiceImpl reportService = new WHONetReportServiceImpl(datasetService, exportRunDAO);
         assertTrue(reportService.previewMicrobiologyExport(exportQuery).leftOutCases.isEmpty());
 
-        String programId = caseDAO.get(scenario.caseId).orElseThrow().getProgramId();
-        String programName = jdbcTemplate.queryForObject(
-                "SELECT name FROM clinlims.program WHERE id = CAST(? AS numeric)", String.class, programId);
-        jdbcTemplate.update("UPDATE clinlims.program SET reporting_track_id = NULL WHERE id = CAST(? AS numeric)",
-                programId);
+        Program program = programService.get(caseDAO.get(scenario.caseId).orElseThrow().getProgramId());
+        String programName = program.getProgramName();
+        program.setReportingTrackId(null);
+        program.setSysUserId(scenarioActor);
+        programService.update(program);
         List<MicroWhonetLeftOutCaseForm> leftOut = reportService.previewMicrobiologyExport(exportQuery).leftOutCases;
         assertEquals(1, leftOut.size());
         assertEquals(scenario.accessionNumber, leftOut.get(0).accessionNumber);
@@ -172,14 +187,18 @@ public class MicroWhonetPersistenceIntegrationTest extends BaseWebContextSensiti
         assertNull(leftOut.get(0).reportingTrack);
         assertEquals("NO_REPORTING_TRACK", leftOut.get(0).reason);
 
-        jdbcTemplate.update("INSERT INTO clinlims.dictionary (id, dict_entry, is_active, lastupdated)"
-                + " VALUES (nextval('clinlims.dictionary_seq'), 'TB', 'Y', NOW())");
-        jdbcTemplate.update("UPDATE clinlims.program SET reporting_track_id = currval('clinlims.dictionary_seq')"
-                + " WHERE id = CAST(? AS numeric)", programId);
+        Dictionary track = new Dictionary();
+        track.setDictEntry("Unexported track " + UUID.randomUUID());
+        track.setIsActive("Y");
+        track.setSysUserId(scenarioActor);
+        program = programService.get(program.getId());
+        program.setReportingTrackId(dictionaryService.insert(track));
+        program.setSysUserId(scenarioActor);
+        programService.update(program);
         leftOut = reportService.previewMicrobiologyExport(exportQuery).leftOutCases;
         assertEquals(1, leftOut.size());
         assertEquals(scenario.accessionNumber, leftOut.get(0).accessionNumber);
-        assertEquals("TB", leftOut.get(0).reportingTrack);
+        assertEquals(track.getDictEntry(), leftOut.get(0).reportingTrack);
         assertEquals("TRACK_NOT_EXPORTED", leftOut.get(0).reason);
     }
 
