@@ -37,7 +37,7 @@ public final class MicroPatientReportRows {
                 String indication = row.clinicalContext() == null ? ""
                         : " - " + message("clinicalContext." + row.clinicalContext());
                 rows.add(new MicroPatientReportRow(null, null, row.agent(), safe(row.raw()) + " " + safe(row.units()),
-                        message("interpretation." + row.interpretation()),
+                        interpretation(row.interpretation(), row.standard()),
                         row.standard() + " " + row.version() + indication, true));
                 notes(rows, report.notes, "DRUG", row.readingId());
             }
@@ -71,6 +71,11 @@ public final class MicroPatientReportRows {
 
     private static void text(List<MicroPatientReportRow> rows, String text) {
         rows.add(new MicroPatientReportRow(null, text, null, null, null, null, false));
+    }
+
+    private static String interpretation(String category, String standard) {
+        return message("interpretation." + category
+                + ("INTERMEDIATE".equals(category) && "EUCAST".equals(standard) ? ".EUCAST" : ""));
     }
 
     private static String message(String key) {

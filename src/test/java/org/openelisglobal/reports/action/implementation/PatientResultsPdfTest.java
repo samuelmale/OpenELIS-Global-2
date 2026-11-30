@@ -130,6 +130,26 @@ public class PatientResultsPdfTest extends BaseWebContextSensitiveTest {
         assertTrue(text, text.contains("Blood bottle: Growth; Incubation: 38 hours"));
     }
 
+    @Test
+    public void anIntermediateReadingPrintsTheWordingOfItsRunsStandard() throws Exception {
+        var micro = row(ORDER, "Microbiology", "Culture anchor", "", "");
+        var report = new org.openelisglobal.microbiology.form.MicroPatientReportForm();
+        report.classification = "NOT_APPLICABLE";
+        report.isolates.add(new org.openelisglobal.microbiology.form.MicroPatientReportForm.Isolate("i", "ISO-1",
+                "Escherichia coli",
+                List.of(new org.openelisglobal.microbiology.form.MicroPatientReportForm.Susceptibility("a",
+                        "Ceftazidime", "a", "run", "1", "mg/L", "INTERMEDIATE", "EUCAST", "2026", "EXACT"),
+                        new org.openelisglobal.microbiology.form.MicroPatientReportForm.Susceptibility("b", "Cefepime",
+                                "b", "run", "1", "mg/L", "INTERMEDIATE", "CLSI", "2026", "EXACT")),
+                2));
+        micro.setMicrobiologyRows(org.openelisglobal.microbiology.service.MicroPatientReportRows.of(report));
+
+        String text = PdfText.of(render(List.of(micro), Map.of(ORDER, order()))).replaceAll("\\s+", " ");
+
+        assertTrue(text, text.contains("Ceftazidime 1 mg/L Susceptible, increased EUCAST 2026 exposure"));
+        assertTrue(text, text.contains("Cefepime 1 mg/L Intermediate CLSI 2026"));
+    }
+
     private static org.openelisglobal.microbiology.form.MicroPatientReportForm.Susceptibility susceptibility(
             String agent, String indication) {
         return new org.openelisglobal.microbiology.form.MicroPatientReportForm.Susceptibility(agent, agent, agent,
