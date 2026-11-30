@@ -73,7 +73,7 @@ public final class MicroPatientReportRows {
         rows.add(new MicroPatientReportRow(null, text, null, null, null, null, false));
     }
 
-    private static String interpretation(String category, String standard) {
+    static String interpretation(String category, String standard) {
         return message("interpretation." + category
                 + ("INTERMEDIATE".equals(category) && "EUCAST".equals(standard) ? ".EUCAST" : ""));
     }

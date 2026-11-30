@@ -44,7 +44,7 @@ public final class MicroEnvironmentalCertificateRows {
                     ast.addCell(new Phrase(MessageUtil.getMessage("microbiology.m6." + key), heading));
                 for (var reading : isolate.susceptibilities()) {
                     row(ast, cell, reading.agent(), reading.raw() + " " + safe(reading.units()),
-                            MessageUtil.getMessage("microbiology.m6.interpretation." + reading.interpretation()),
+                            MicroPatientReportRows.interpretation(reading.interpretation(), reading.standard()),
                             reading.standard() + " " + reading.version());
                     tableNotes(ast, cell, report, "DRUG", reading.readingId());
                 }
