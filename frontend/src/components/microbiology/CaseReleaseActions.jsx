@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import ReactDOM from "react-dom";
 import { useIntl } from "react-intl";
 import {
@@ -12,6 +12,24 @@ import { returnFocus } from "./returnFocus";
 import { useOnline } from "./OfflineNotice";
 import { serverUnreachable } from "../utils/requestOutcome";
 
+const confirmKeys = {
+  preliminary: {
+    title: "microbiology.release.partial.confirmTitle",
+    confirm: "microbiology.release.partial.confirm",
+    body: "microbiology.release.partial.confirmBody",
+  },
+  final: {
+    title: "microbiology.release.final.confirmTitle",
+    confirm: "microbiology.release.final.confirm",
+    body: "microbiology.release.final.confirmBody",
+  },
+  amended: {
+    title: "microbiology.release.amended.confirmTitle",
+    confirm: "microbiology.m6.amendedRelease",
+    body: "microbiology.release.final.confirmBody",
+  },
+};
+
 export default function CaseReleaseActions({
   detail,
   service,
@@ -21,7 +39,9 @@ export default function CaseReleaseActions({
 }) {
   const intl = useIntl();
   const online = useOnline();
-  const [open, setOpen] = useState(false);
+  const [releaseType, setReleaseType] = useState(null);
+  const open = releaseType !== null;
+  const opener = useRef(null);
   const [summary, setSummary] = useState(null);
   const [confirmIncoming, setConfirmIncoming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -54,14 +74,18 @@ export default function CaseReleaseActions({
     return detailLabel ? `${label}: ${detailLabel}` : label;
   };
 
+  const preliminary = releaseType === "preliminary";
+  const needsIncomingConfirmation =
+    !preliminary && pendingIncomingIds.length > 0;
   const failureTitle = intl.formatMessage({
     id: serverUnreachable(error?.response)
       ? "microbiology.case.serverUnreachable"
       : "microbiology.release.failed",
   });
 
-  const openDialog = () => {
-    setOpen(true);
+  const openDialog = (type) => {
+    opener.current = document.activeElement;
+    setReleaseType(type);
     setSummary(null);
     setConfirmIncoming(false);
     setError(null);
@@ -78,30 +102,23 @@ export default function CaseReleaseActions({
       .catch((loadError) => setError(loadError));
   };
 
-  const release = async (type) => {
-    const trigger = document.activeElement;
+  const confirmRelease = async () => {
     setBusy(true);
     setError(null);
     try {
       await service.releaseReport(
         detail.id,
-        type,
-        type === "preliminary" ? [] : pendingIncomingIds,
+        releaseType,
+        preliminary ? [] : pendingIncomingIds,
       );
       await onReleased?.();
-      return true;
+      setReleaseType(null);
     } catch (releaseError) {
       setError(releaseError);
-      return false;
     } finally {
       setBusy(false);
-      returnFocus(trigger);
+      returnFocus(opener.current);
     }
-  };
-
-  const confirmRelease = async () => {
-    if (await release(detail.amendmentOpen ? "amended" : "final"))
-      setOpen(false);
   };
 
   return (
@@ -112,7 +129,7 @@ export default function CaseReleaseActions({
             kind="tertiary"
             size="sm"
             disabled={busy || !online || !readiness || !partialReady}
-            onClick={() => release("preliminary")}
+            onClick={() => openDialog("preliminary")}
           >
             {intl.formatMessage({ id: "microbiology.m6.partialRelease" })}
           </Button>
@@ -121,7 +138,9 @@ export default function CaseReleaseActions({
           <Button
             size="sm"
             disabled={busy || !online || blocked}
-            onClick={openDialog}
+            onClick={() =>
+              openDialog(detail.amendmentOpen ? "amended" : "final")
+            }
           >
             {finalLabel}
           </Button>
@@ -135,14 +154,10 @@ export default function CaseReleaseActions({
           <Modal
             open
             modalHeading={intl.formatMessage({
-              id: detail.amendmentOpen
-                ? "microbiology.release.amended.confirmTitle"
-                : "microbiology.release.final.confirmTitle",
+              id: confirmKeys[releaseType].title,
             })}
             primaryButtonText={intl.formatMessage({
-              id: detail.amendmentOpen
-                ? "microbiology.m6.amendedRelease"
-                : "microbiology.release.final.confirm",
+              id: confirmKeys[releaseType].confirm,
             })}
             secondaryButtonText={intl.formatMessage({
               id: "common.cancel",
@@ -151,16 +166,16 @@ export default function CaseReleaseActions({
               busy ||
               !online ||
               !summary ||
-              (pendingIncomingIds.length > 0 && !confirmIncoming)
+              (needsIncomingConfirmation && !confirmIncoming)
             }
-            onRequestClose={() => setOpen(false)}
-            onSecondarySubmit={() => setOpen(false)}
+            onRequestClose={() => setReleaseType(null)}
+            onSecondarySubmit={() => setReleaseType(null)}
             onRequestSubmit={confirmRelease}
           >
             {summary ? (
               <p>
                 {intl.formatMessage(
-                  { id: "microbiology.release.final.confirmBody" },
+                  { id: confirmKeys[releaseType].body },
                   { count: summary.count, version: summary.version },
                 )}
               </p>
@@ -169,7 +184,7 @@ export default function CaseReleaseActions({
                 description={intl.formatMessage({ id: "common.loading" })}
               />
             )}
-            {pendingIncomingIds.length > 0 && (
+            {needsIncomingConfirmation && (
               <Checkbox
                 id="confirm-incoming-release"
                 aria-label={intl.formatMessage({

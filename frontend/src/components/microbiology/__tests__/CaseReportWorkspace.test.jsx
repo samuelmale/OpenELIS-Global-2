@@ -125,6 +125,11 @@ it("allows partial release by a results technician without final-release rights"
   fireEvent.click(
     await screen.findByRole("button", { name: t("partialRelease") }),
   );
+  fireEvent.click(
+    await within(await screen.findByRole("dialog")).findByRole("button", {
+      name: "Release partial",
+    }),
+  );
   await waitFor(() =>
     expect(service.releaseReport).toHaveBeenCalledWith("c1", "preliminary", []),
   );
@@ -139,6 +144,11 @@ it("says the server did not answer when a release gets a gateway error", async (
   );
   fireEvent.click(
     await screen.findByRole("button", { name: t("partialRelease") }),
+  );
+  fireEvent.click(
+    await within(await screen.findByRole("dialog")).findByRole("button", {
+      name: "Release partial",
+    }),
   );
   expect(
     await screen.findByText(
