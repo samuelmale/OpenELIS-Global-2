@@ -11,17 +11,25 @@ public final class MicroCaseMutationGuard {
     }
 
     public static void requireMutable(MicroCase microCase) {
+        String reason = lockReason(microCase);
+        if (reason != null) {
+            throw new MicroCaseLockedException(reason);
+        }
+    }
+
+    public static String lockReason(MicroCase microCase) {
         if (microCase.getStatus() == MicroCaseStatus.CANCELLED || microCase.getStatus() == MicroCaseStatus.REJECTED
                 || MicroCaseStage.REJECTED.name().equals(microCase.getStage())) {
-            throw new MicroCaseLockedException("TERMINAL_CASE_LOCKED");
+            return "TERMINAL_CASE_LOCKED";
         }
         if (MicroCaseStage.AMENDED.name().equals(microCase.getStage())
                 && MicroCaseFinalReleaseState.AMENDMENT_IN_PROGRESS.name().equals(microCase.getFinalReleaseState())) {
-            return;
+            return null;
         }
         if (MicroCaseStage.FINAL_RELEASED.name().equals(microCase.getStage())
                 || MicroCaseFinalReleaseState.FINAL_RELEASED.name().equals(microCase.getFinalReleaseState())) {
-            throw new MicroCaseLockedException("FINAL_CASE_LOCKED");
+            return "FINAL_CASE_LOCKED";
         }
+        return null;
     }
 }

@@ -140,6 +140,8 @@ public class ResultsLoadUtility {
     @Autowired
     private PatientService patientService;
     @Autowired
+    private org.openelisglobal.resultvalidation.service.ResultSelfValidationPolicy selfValidationPolicy;
+    @Autowired
     private ResultService resultService;
     @Autowired
     private RuleResultScope ruleResultScope;
@@ -1187,6 +1189,7 @@ public class ResultsLoadUtility {
         testItem.setTestKitInventoryId(testKitInventoryId);
         testItem.setTestKitInactive(testKitInactive);
         testItem.setReadOnly(isReadOnly(isConclusion, isCD4Conclusion) && result != null && result.getId() != null);
+        testItem.setLockedMicrobiologyCaseId(selfValidationPolicy.lockedCaseId(analysis.getId()));
         testItem.setReferralId(referralId);
         testItem.setReferredOut(!GenericValidator.isBlankOrNull(referralId) && !referralCanceled);
         testItem.setShadowReferredOut(testItem.isReferredOut());

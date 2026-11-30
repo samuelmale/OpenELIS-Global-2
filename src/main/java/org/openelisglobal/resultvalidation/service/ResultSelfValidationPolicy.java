@@ -76,6 +76,15 @@ public class ResultSelfValidationPolicy {
         }
     }
 
+    public String lockedCaseId(String analysisId) {
+        var link = links.getActiveByAnalysisId(analysisId);
+        if (link == null)
+            return null;
+        return cases.get(link.getCaseId())
+                .filter(c -> org.openelisglobal.microbiology.service.MicroCaseMutationGuard.lockReason(c) != null)
+                .map(c -> c.getId()).orElse(null);
+    }
+
     public void requireCaseWriteAccess(Analysis analysis, String actor, String role) {
         var link = links.getActiveByAnalysisId(analysis.getId());
         if (link == null)

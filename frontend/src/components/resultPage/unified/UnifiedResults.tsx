@@ -10,6 +10,7 @@ import {
   ActionableNotification,
   InlineNotification,
   Button,
+  Link,
   Checkbox,
   Column,
   DatePickerInput,
@@ -139,7 +140,14 @@ interface LabUnit {
   domain?: string;
 }
 
+const LockedCaseLink = ({ caseId }: { caseId: string }) => (
+  <Link href={`/Microbiology/cases/${caseId}?section=amendment`} size="sm">
+    <FormattedMessage id="results.microbiologyCaseLocked" />
+  </Link>
+);
+
 interface WorklistRow extends ResultCellRow, PanelRow {
+  lockedMicrobiologyCaseId?: string | null;
   accessionNumber?: string;
   sequenceNumber?: string;
   testName?: string;
@@ -2235,14 +2243,20 @@ const UnifiedResults: React.FC<UnifiedResultsProps> = ({
                           <FlagChip flag={flag} />
                         </TableCell>
                         <TableCell>
-                          {showEdit(state) && (
-                            <Button
-                              kind="tertiary"
-                              size="sm"
-                              onClick={() => handleEdit(row)}
-                            >
-                              <FormattedMessage id="label.results.edit" />
-                            </Button>
+                          {row.lockedMicrobiologyCaseId ? (
+                            <LockedCaseLink
+                              caseId={row.lockedMicrobiologyCaseId}
+                            />
+                          ) : (
+                            showEdit(state) && (
+                              <Button
+                                kind="tertiary"
+                                size="sm"
+                                onClick={() => handleEdit(row)}
+                              >
+                                <FormattedMessage id="label.results.edit" />
+                              </Button>
+                            )
                           )}
                           {showSave(state) && (
                             <ESignatureButton
@@ -2369,14 +2383,20 @@ const UnifiedResults: React.FC<UnifiedResultsProps> = ({
                               }
                               actions={
                                 <>
-                                  {showEdit(state) && (
-                                    <Button
-                                      kind="tertiary"
-                                      size="sm"
-                                      onClick={() => handleEdit(row)}
-                                    >
-                                      <FormattedMessage id="label.results.edit" />
-                                    </Button>
+                                  {row.lockedMicrobiologyCaseId ? (
+                                    <LockedCaseLink
+                                      caseId={row.lockedMicrobiologyCaseId}
+                                    />
+                                  ) : (
+                                    showEdit(state) && (
+                                      <Button
+                                        kind="tertiary"
+                                        size="sm"
+                                        onClick={() => handleEdit(row)}
+                                      >
+                                        <FormattedMessage id="label.results.edit" />
+                                      </Button>
+                                    )
                                   )}
                                   {showSave(state) && (
                                     <ESignatureButton
