@@ -643,6 +643,31 @@ describe("culture test chooser", () => {
       ),
     );
   });
+  test("keeps Add selected tests disabled while the browser is offline", async () => {
+    const onLine = vi
+      .spyOn(window.navigator, "onLine", "get")
+      .mockReturnValue(false);
+    try {
+      await openCulture(cultureApi());
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: messages["microbiology.culture.testOnCulture"],
+        }),
+      );
+      const chooser = document.getElementById("culture-test-chooser");
+      fireEvent.click(
+        within(chooser).getByRole("button", { name: /Sputum.*0/ }),
+      );
+      fireEvent.click(
+        await within(chooser).findByRole("button", { name: "Follow-up test" }),
+      );
+      expect(
+        screen.getByRole("button", { name: "Add selected tests" }),
+      ).toBeDisabled();
+    } finally {
+      onLine.mockRestore();
+    }
+  });
 });
 
 it("honors the worklist setup action through the shared chooser and records the selected row outcome", async () => {
@@ -1090,4 +1115,18 @@ test("pending AST links focus the requested isolate after loading and navigation
   await waitFor(() =>
     expect(screen.getByTestId("ast-isolate-i1")).toHaveFocus(),
   );
+});
+test("keeps Save note disabled while the browser is offline", async () => {
+  const onLine = vi
+    .spyOn(window.navigator, "onLine", "get")
+    .mockReturnValue(false);
+  try {
+    show(service());
+    fireEvent.change(await screen.findByLabelText("New note"), {
+      target: { value: "Follow up" },
+    });
+    expect(screen.getByRole("button", { name: "Save note" })).toBeDisabled();
+  } finally {
+    onLine.mockRestore();
+  }
 });

@@ -43,6 +43,7 @@ import { FlagChip } from "../resultPage/unified/flags";
 import { normalizeScientificNotation } from "../resultPage/scientificNotation";
 import { getFromOpenElisServer } from "../utils/Utils";
 import { routedScope } from "./MicrobiologyRoutes";
+import { useOnline } from "./OfflineNotice";
 
 function valid(row) {
   if (!row.resultValue) return true;
@@ -343,6 +344,7 @@ export default function CaseTestingWorkspace({
   );
   const intl = useIntl();
   const t = (id, values) => intl.formatMessage({ id }, values);
+  const online = useOnline();
   const [tests, setTests] = useState([]);
   const [timeline, setTimeline] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -982,6 +984,7 @@ export default function CaseTestingWorkspace({
                           onClick={addTests}
                           disabled={
                             adding ||
+                            !online ||
                             !(
                               placement === "CULTURE"
                                 ? [cultureSource].filter(Boolean)
@@ -1072,7 +1075,10 @@ export default function CaseTestingWorkspace({
                 checked={sendWithResult}
                 onChange={(_, { checked }) => setSendWithResult(checked)}
               />
-              <Button disabled={noting || !note.trim()} onClick={addNote}>
+              <Button
+                disabled={noting || !note.trim() || !online}
+                onClick={addNote}
+              >
                 {t("microbiology.testing.saveNote")}
               </Button>
             </>

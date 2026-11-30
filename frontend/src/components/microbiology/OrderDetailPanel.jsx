@@ -5,6 +5,7 @@ import MicrobiologyService from "./MicrobiologyService";
 import MicrobiologyOrderDetailFields, {
   emptyMicrobiologyOrderDetail,
 } from "./MicrobiologyOrderDetailFields";
+import { useOnline } from "./OfflineNotice";
 
 const OrderDetailPanel = ({
   caseId,
@@ -16,6 +17,7 @@ const OrderDetailPanel = ({
   requiredFields = [],
 }) => {
   const intl = useIntl();
+  const online = useOnline();
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -149,7 +151,7 @@ const OrderDetailPanel = ({
           )}
           {!isReadOnly && (
             <div>
-              <Button onClick={save} disabled={saving}>
+              <Button onClick={save} disabled={saving || !online}>
                 {intl.formatMessage({ id: "microbiology.orderDetail.save" })}
               </Button>
             </div>
