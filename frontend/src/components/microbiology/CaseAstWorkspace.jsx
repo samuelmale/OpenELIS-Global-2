@@ -85,6 +85,7 @@ export default function CaseAstWorkspace({
     [busy, setBusy] = useState(false),
     [draft, setDraft] = useState(null);
   const [lots, setLots] = useState({ requirements: [], usages: [] });
+  const [lotsFailed, setLotsFailed] = useState(false);
   const [selectedLots, setSelectedLots] = useState({});
   const [analyzers, setAnalyzers] = useState([]);
   const [antibiotics, setAntibiotics] = useState([]);
@@ -143,10 +144,14 @@ export default function CaseAstWorkspace({
             usages: overview?.usages || [],
           });
           setAnalyzers(instruments || []);
+          setLotsFailed(false);
         }
       })
       .catch(() => {
-        if (live) setError("load");
+        if (live) {
+          setLotsFailed(true);
+          setError("load");
+        }
       });
     return () => {
       live = false;
@@ -921,18 +926,29 @@ export default function CaseAstWorkspace({
                     text={t("clinicalContext.notStated")}
                   />
                 </Select>
-                <ReagentLotPicker
-                  id="case-ast-lots"
-                  requirements={lots.requirements}
-                  selectedLots={selectedLots}
-                  disabled={busy}
-                  onChange={(lot) =>
-                    setSelectedLots((previous) => ({
-                      ...previous,
-                      [`${lot.analysisId}:${lot.testReagentLinkId}`]: lot,
-                    }))
-                  }
-                />
+                {lotsFailed ? (
+                  <InlineNotification
+                    kind="error"
+                    lowContrast
+                    hideCloseButton
+                    title={intl.formatMessage({
+                      id: "microbiology.case.loadError",
+                    })}
+                  />
+                ) : (
+                  <ReagentLotPicker
+                    id="case-ast-lots"
+                    requirements={lots.requirements}
+                    selectedLots={selectedLots}
+                    disabled={busy}
+                    onChange={(lot) =>
+                      setSelectedLots((previous) => ({
+                        ...previous,
+                        [`${lot.analysisId}:${lot.testReagentLinkId}`]: lot,
+                      }))
+                    }
+                  />
+                )}
               </>
             )}
             {["start", "assign"].includes(draft.action) && (
@@ -1039,18 +1055,29 @@ export default function CaseAstWorkspace({
                       />
                     ))}
                 </Select>
-                <ReagentLotPicker
-                  id="case-repeat-lots"
-                  requirements={lots.requirements}
-                  selectedLots={selectedLots}
-                  disabled={busy}
-                  onChange={(lot) =>
-                    setSelectedLots((previous) => ({
-                      ...previous,
-                      [`${lot.analysisId}:${lot.testReagentLinkId}`]: lot,
-                    }))
-                  }
-                />
+                {lotsFailed ? (
+                  <InlineNotification
+                    kind="error"
+                    lowContrast
+                    hideCloseButton
+                    title={intl.formatMessage({
+                      id: "microbiology.case.loadError",
+                    })}
+                  />
+                ) : (
+                  <ReagentLotPicker
+                    id="case-repeat-lots"
+                    requirements={lots.requirements}
+                    selectedLots={selectedLots}
+                    disabled={busy}
+                    onChange={(lot) =>
+                      setSelectedLots((previous) => ({
+                        ...previous,
+                        [`${lot.analysisId}:${lot.testReagentLinkId}`]: lot,
+                      }))
+                    }
+                  />
+                )}
               </>
             )}
             {["start", "repeat", "retest"].includes(draft.action) && (

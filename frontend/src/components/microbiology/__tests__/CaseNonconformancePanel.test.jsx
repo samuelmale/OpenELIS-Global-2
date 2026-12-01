@@ -312,6 +312,12 @@ it("says the NCE categories could not be loaded when the server gives no answer"
         messages["microbiology.nce.configurationLoadError"],
       ),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(messages["microbiology.case.loadError"]),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(messages["microbiology.nce.errorTitle"]),
+    ).toBeNull();
   } finally {
     getFromOpenElisServer.mockReset();
   }
@@ -333,6 +339,23 @@ it("says the reviewed AST runs could not be loaded instead of offering none", as
     expect(
       await screen.findByText(messages["microbiology.nce.retestLoadError"]),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(messages["microbiology.case.loadError"]),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(messages["microbiology.nce.errorTitle"]),
+    ).toBeNull();
+    getFromOpenElisServer.mockImplementation((url, callback) => callback([]));
+    await user.click(screen.getByRole("radio", { name: "Flag only" }));
+    await user.click(screen.getByRole("radio", { name: "Retest AST" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByText(messages["microbiology.nce.retestLoadError"]),
+      ).toBeNull(),
+    );
+    expect(
+      screen.queryByText(messages["microbiology.case.loadError"]),
+    ).toBeNull();
   } finally {
     getFromOpenElisServer.mockReset();
   }

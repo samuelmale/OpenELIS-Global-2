@@ -8,6 +8,15 @@ import { waitFor } from "@testing-library/dom";
 import { IntlProvider } from "react-intl";
 import messages from "../../../languages/en.json";
 import CaseAstWorkspace from "../CaseAstWorkspace";
+import MicrobiologyService from "../MicrobiologyService";
+import { getFromOpenElisServer } from "../../utils/Utils";
+vi.mock("../../utils/Utils", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    getFromOpenElisServer: vi.fn(actual.getFromOpenElisServer),
+  };
+});
 import UserSessionDetailsContext from "../../../UserSessionDetailsContext";
 import { getTextMacros } from "../../common/textMacro/TextMacroService";
 import {
@@ -1285,4 +1294,37 @@ it("says the AST section could not be loaded instead of a save failure", async (
     await screen.findByText("Unable to load microbiology case"),
   ).toBeInTheDocument();
   expect(screen.queryByText(t("saveError"))).toBeNull();
+});
+it("says the reagent lots could not be loaded instead of offering none", async () => {
+  getFromOpenElisServer.mockImplementation((url, callback) =>
+    callback(undefined),
+  );
+  try {
+    const data = workspace("IN_PROGRESS");
+    data.isolates[0].defaultPanelId = "panel";
+    data.isolates[0].panels = [{ id: "panel", label: "Routine panel" }];
+    render(
+      <IntlProvider locale="en" messages={messages}>
+        <CaseAstWorkspace
+          detail={{ id: "c1", canWrite: true, canValidate: true }}
+          service={{
+            ...MicrobiologyService,
+            getAstWorkspace: vi.fn().mockResolvedValue(data),
+          }}
+        />
+      </IntlProvider>,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: t("action.start") }),
+    );
+    const dialog = screen.getByRole("dialog");
+    expect(
+      await within(dialog).findByText(messages["microbiology.case.loadError"]),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).queryByText(messages["microbiology.reagentLots.empty"]),
+    ).toBeNull();
+  } finally {
+    getFromOpenElisServer.mockReset();
+  }
 });

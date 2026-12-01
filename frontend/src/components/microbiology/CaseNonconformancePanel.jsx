@@ -56,6 +56,7 @@ const CaseNonconformancePanel = ({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [astRuns, setAstRuns] = useState([]);
   const [antibiotics, setAntibiotics] = useState([]);
   const [loadingRetest, setLoadingRetest] = useState(false);
@@ -115,7 +116,7 @@ const CaseNonconformancePanel = ({
       })
       .catch(() => {
         if (active) {
-          setError(
+          setLoadError(
             intl.formatMessage({
               id: "microbiology.nce.configurationLoadError",
             }),
@@ -137,6 +138,7 @@ const CaseNonconformancePanel = ({
       return;
     }
     let active = true;
+    setLoadError("");
     Promise.all([
       Promise.all(
         isolates.map((isolate) =>
@@ -161,7 +163,7 @@ const CaseNonconformancePanel = ({
       })
       .catch(() => {
         if (active) {
-          setError(
+          setLoadError(
             intl.formatMessage({ id: "microbiology.nce.retestLoadError" }),
           );
         }
@@ -272,6 +274,15 @@ const CaseNonconformancePanel = ({
             subtitle={intl.formatMessage({
               id: "microbiology.nce.lostTypeMissing",
             })}
+          />
+        )}
+        {loadError && (
+          <InlineNotification
+            kind="error"
+            lowContrast
+            hideCloseButton
+            title={intl.formatMessage({ id: "microbiology.case.loadError" })}
+            subtitle={loadError}
           />
         )}
         {error && (

@@ -28,12 +28,7 @@ export const recordCaseActivity = (caseId, payload) =>
   });
 
 export const getReagentLotOverview = (caseId) =>
-  new Promise((resolve) => {
-    getFromOpenElisServer(
-      `/rest/microbiology/cases/${encodeURIComponent(caseId)}/reagent-lots`,
-      resolve,
-    );
-  });
+  read(`/rest/microbiology/cases/${encodeURIComponent(caseId)}/reagent-lots`);
 
 export const getCaseTimeline = (caseId) =>
   new Promise((resolve) => {
@@ -104,11 +99,9 @@ export const getAstRunsForIsolate = (isolateId) =>
   );
 
 export const getAnalyzers = () =>
-  new Promise((resolve) => {
-    getFromOpenElisServer("/rest/analyzer/analyzers", (response) => {
-      resolve(Array.isArray(response) ? response : response?.analyzers || []);
-    });
-  });
+  read("/rest/analyzer/analyzers").then((response) =>
+    Array.isArray(response) ? response : response?.analyzers || [],
+  );
 
 export const startAstRun = (payload) =>
   new Promise((resolve) => {
