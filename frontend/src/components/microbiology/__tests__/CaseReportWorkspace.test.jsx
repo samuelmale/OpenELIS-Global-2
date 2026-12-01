@@ -1,6 +1,6 @@
 import React from "react";
 import { vi } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { act, render, screen, fireEvent, within } from "@testing-library/react";
 import { waitFor } from "@testing-library/dom";
 import { IntlProvider } from "react-intl";
 import messages from "../../../languages/en.json";
@@ -367,3 +367,42 @@ it("names the amended report in the confirmation during an amendment", async () 
     await screen.findByRole("dialog", { name: "Release amended report?" }),
   ).toBeInTheDocument();
 });
+it.each([
+  ["refused", 500, "microbiology.release.failed"],
+  ["unanswered", 502, "microbiology.case.serverUnreachable"],
+])(
+  "puts focus on Cancel in the release confirmation after the release is %s",
+  async (_, status, messageId) => {
+    const service = show({ canWrite: true, canValidate: false });
+    let fail;
+    service.releaseReport.mockReturnValue(
+      new Promise((resolve, reject) => {
+        fail = reject;
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: t("partialRelease") }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    const confirm = await within(dialog).findByRole("button", {
+      name: "Release partial",
+    });
+    await waitFor(() => expect(confirm).toBeEnabled());
+    confirm.focus();
+    fireEvent.click(confirm);
+    await waitFor(() => expect(confirm).toBeDisabled());
+    await act(async () =>
+      fail(
+        Object.assign(new Error("request failed"), { response: { status } }),
+      ),
+    );
+    expect(
+      await within(dialog).findByText(messages[messageId]),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("button", { name: "Cancel" }),
+      ).toHaveFocus(),
+    );
+  },
+);

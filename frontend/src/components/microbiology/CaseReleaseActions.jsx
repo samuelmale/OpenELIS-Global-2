@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import ReactDOM from "react-dom";
 import { useIntl } from "react-intl";
 import {
@@ -40,6 +40,7 @@ export default function CaseReleaseActions({
   const intl = useIntl();
   const online = useOnline();
   const [releaseType, setReleaseType] = useState(null);
+  const dialog = useRef(null);
   const open = releaseType !== null;
   const [summary, setSummary] = useState(null);
   const [confirmIncoming, setConfirmIncoming] = useState(false);
@@ -113,6 +114,9 @@ export default function CaseReleaseActions({
       setReleaseType(null);
     } catch (releaseError) {
       setError(releaseError);
+      setTimeout(() =>
+        dialog.current?.querySelector(".cds--btn--secondary")?.focus(),
+      );
     } finally {
       setBusy(false);
     }
@@ -150,6 +154,7 @@ export default function CaseReleaseActions({
       {open &&
         ReactDOM.createPortal(
           <Modal
+            ref={dialog}
             open
             selectorPrimaryFocus=".cds--btn--secondary"
             modalHeading={intl.formatMessage({
