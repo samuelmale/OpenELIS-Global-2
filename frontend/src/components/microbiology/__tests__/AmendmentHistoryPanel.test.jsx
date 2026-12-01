@@ -1,3 +1,10 @@
+vi.mock("../../utils/Utils", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    getFromOpenElisServer: vi.fn(actual.getFromOpenElisServer),
+  };
+});
 vi.mock("../../common/textMacro/TextMacroService", () => ({
   getTextMacros: vi.fn(() => Promise.resolve([])),
 }));
@@ -7,6 +14,8 @@ import { waitFor } from "@testing-library/dom";
 import userEvent from "@testing-library/user-event";
 import { IntlProvider } from "react-intl";
 import AmendmentHistoryPanel from "../AmendmentHistoryPanel";
+import MicrobiologyService from "../MicrobiologyService";
+import { getFromOpenElisServer } from "../../utils/Utils";
 import messages from "../../../languages/en.json";
 import { getTextMacros } from "../../common/textMacro/TextMacroService";
 import {
@@ -289,4 +298,23 @@ it("says the amendment history could not be loaded instead of an action failure"
   expect(
     screen.queryByText(messages["microbiology.amendment.actionError"]),
   ).toBeNull();
+});
+
+it("says the amendment history could not be loaded when the server gives no answer", async () => {
+  getFromOpenElisServer.mockImplementation((url, callback) =>
+    callback(undefined),
+  );
+  try {
+    renderPanel({ service: MicrobiologyService });
+    expect(
+      await screen.findByText(messages["microbiology.case.loadError"]),
+    ).toBeInTheDocument();
+    for (const id of [
+      "microbiology.amendment.none",
+      "microbiology.amendment.noReportVersions",
+    ])
+      expect(screen.queryByText(messages[id])).toBeNull();
+  } finally {
+    getFromOpenElisServer.mockReset();
+  }
 });

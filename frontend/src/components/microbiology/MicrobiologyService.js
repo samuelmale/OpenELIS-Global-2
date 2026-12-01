@@ -4,6 +4,15 @@ import {
   putToOpenElisServerFullResponse,
 } from "../utils/Utils";
 
+export const read = (url) =>
+  new Promise((resolve, reject) =>
+    getFromOpenElisServer(url, (data) =>
+      data && typeof data.status !== "number" && !data.error
+        ? resolve(data)
+        : reject(new Error("request failed")),
+    ),
+  );
+
 export const getCaseDetail = (caseId) =>
   new Promise((resolve) => {
     getFromOpenElisServer(`/rest/microbiology/cases/${caseId}`, resolve);
@@ -83,15 +92,13 @@ export const getBreakpointStandards = () =>
   });
 
 export const getPatientOrigins = (organizationId) =>
-  new Promise((resolve) => {
-    const query = organizationId
-      ? `?organizationId=${encodeURIComponent(organizationId)}`
-      : "";
-    getFromOpenElisServer(
-      `/rest/microbiology/reference/patient-origins${query}`,
-      resolve,
-    );
-  });
+  read(
+    `/rest/microbiology/reference/patient-origins${
+      organizationId
+        ? `?organizationId=${encodeURIComponent(organizationId)}`
+        : ""
+    }`,
+  );
 
 export const getAstRunsForIsolate = (isolateId) =>
   new Promise((resolve) => {
@@ -344,20 +351,10 @@ export const releaseFinalReport = (caseId) =>
   });
 
 export const getCaseAmendments = (caseId) =>
-  new Promise((resolve) => {
-    getFromOpenElisServer(
-      `/rest/microbiology/cases/${caseId}/amendments`,
-      resolve,
-    );
-  });
+  read(`/rest/microbiology/cases/${caseId}/amendments`);
 
 export const getCaseReportVersions = (caseId) =>
-  new Promise((resolve) => {
-    getFromOpenElisServer(
-      `/rest/microbiology/cases/${caseId}/amendments/report-versions`,
-      resolve,
-    );
-  });
+  read(`/rest/microbiology/cases/${caseId}/amendments/report-versions`);
 
 export const openCaseAmendment = (caseId, payload) =>
   new Promise((resolve) => {
