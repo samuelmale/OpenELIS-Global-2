@@ -203,6 +203,16 @@ it("names the breakpoint standard's authority beside its version on each reading
   show(data);
   expect((await screen.findAllByText(/EUCAST 2026/)).length).toBeGreaterThan(0);
 });
+it("shows the site of infection each reading was interpreted against, and nothing without one", async () => {
+  const data = workspace();
+  data.isolates[0].runs[0].readings[0].breakpointSite = "Intravenous";
+  show(data);
+  const table = await screen.findByRole("table", { name: /ISO-1/ });
+  const [, ampicillin, ceftriaxone] = within(table).getAllByRole("row");
+  expect(ampicillin).toHaveTextContent("Susceptible (intravenous)");
+  expect(ceftriaxone).toHaveTextContent("Susceptible");
+  expect(ceftriaxone).not.toHaveTextContent("(");
+});
 it("keeps raw input after rejection and rejects negative values before submission", async () => {
   const service = show(workspace("IN_PROGRESS"));
   service.astAction.mockRejectedValue(new Error("Conflict"));

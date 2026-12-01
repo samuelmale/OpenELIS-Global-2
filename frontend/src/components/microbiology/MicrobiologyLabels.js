@@ -41,3 +41,19 @@ export const formatCulturePurpose = (intl, value) =>
         ? "microbiology.culturePurpose.screening"
         : "microbiology.culturePurpose.unspecified",
   });
+
+export const formatBreakpointSite = (sites, intl) =>
+  (sites || "")
+    .split(",")
+    .map((site) => site.trim())
+    .filter(Boolean)
+    .map((site) =>
+      intl.formatMessage({
+        id: `microbiology.breakpoint.site.${site
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_|_$/g, "")}`,
+        defaultMessage: site,
+      }),
+    )
+    .join(", ");

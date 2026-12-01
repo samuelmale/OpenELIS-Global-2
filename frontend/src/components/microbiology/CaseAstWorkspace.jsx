@@ -2,6 +2,7 @@ import ReagentLotPicker, { formatReagentLotConflict } from "./ReagentLotPicker";
 import ReagentUsageHistory from "./ReagentUsageHistory";
 import CaseAstRunQc from "./CaseAstRunQc";
 import { labTimestamp } from "./MicrobiologyTime";
+import { formatBreakpointSite } from "./MicrobiologyLabels";
 import ContainerLabelButton from "./ContainerLabelButton";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { useIntl } from "react-intl";
@@ -512,6 +513,8 @@ export default function CaseAstWorkspace({
                                       {t(
                                         `interpretation.${reading.overrideInterpretation || reading.interpretation}`,
                                       )}
+                                      {reading.breakpointSite &&
+                                        ` (${formatBreakpointSite(reading.breakpointSite, intl)})`}
                                       {reading.instrumentInterpretation && (
                                         <p>
                                           {intl.formatMessage(

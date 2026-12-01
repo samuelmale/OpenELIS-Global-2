@@ -110,6 +110,25 @@ it("shows the indication a drug was read for, and nothing when none was stated",
   );
   expect(rows[4]).toHaveTextContent(/CLSI 2026$/);
 });
+it("shows the site of infection each drug was interpreted against", async () => {
+  const data = report();
+  const [ampicillin] = data.isolates[0].susceptibilities;
+  data.isolates[0].susceptibilities = [
+    {
+      ...ampicillin,
+      breakpointSite: "Oral, Uncomplicated urinary tract infection",
+    },
+    { ...ampicillin, antibioticId: "b" },
+  ];
+  show(undefined, undefined, data);
+  const rows = within(
+    await screen.findByRole("table", { name: "ISO-1: E. coli" }),
+  ).getAllByRole("row");
+  expect(rows[1]).toHaveTextContent(
+    "Susceptible (oral, uncomplicated urinary tract infection)",
+  );
+  expect(rows[2]).not.toHaveTextContent("(");
+});
 it("allows partial release by a results technician without final-release rights", async () => {
   const service = show({ canWrite: true, canValidate: false });
   service.releaseReport.mockResolvedValue({});

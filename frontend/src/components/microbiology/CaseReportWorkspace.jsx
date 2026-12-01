@@ -19,6 +19,7 @@ import {
   Tile,
 } from "@carbon/react";
 import CaseReleaseActions from "./CaseReleaseActions";
+import { formatBreakpointSite } from "./MicrobiologyLabels";
 
 export function MicrobiologyReportBlock({ report }) {
   const intl = useIntl(),
@@ -120,6 +121,8 @@ export function MicrobiologyReportBlock({ report }) {
                       </TableCell>
                       <TableCell>
                         {t(`interpretation.${row.interpretation}`)}
+                        {row.breakpointSite &&
+                          ` (${formatBreakpointSite(row.breakpointSite, intl)})`}
                       </TableCell>
                       <TableCell>
                         {row.standard} {row.version}
