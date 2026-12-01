@@ -167,7 +167,7 @@ it("turns Place off and says why when the network drops with the dialog open", a
     expect(place).toBeDisabled();
     expect(
       within(dialog).getByText(
-        "Working offline; refresh when network returns.",
+        "You are offline. Changes can't be saved until the connection returns.",
       ),
     ).toBeVisible();
   } finally {
