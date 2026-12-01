@@ -71,6 +71,8 @@ public class MicroWhonetBreakpointEditionIntegrationTest extends BaseWebContextS
     private PlatformTransactionManager transactionManager;
     @Autowired
     private SiteInformationService settings;
+    @Autowired
+    private org.openelisglobal.microbiology.service.MicroAstResponseService readings;
 
     @Before
     public void whonetOrganismsAndAntibiotics() throws Exception {
@@ -347,6 +349,45 @@ public class MicroWhonetBreakpointEditionIntegrationTest extends BaseWebContextS
                 "MIC", null, "ur", null);
         assertEquals("Oral, Uncomplicated urinary tract infection", urinary.getSiteOfInfection());
         assertEquals(0, new BigDecimal("32").compareTo(urinary.getSusceptibleValue()));
+    }
+
+    @Test
+    public void aBloodAmoxicillinClavulanateReadingShowsItReadAgainstTheIntravenousRow() throws Exception {
+        load(fileText(), PACKAGE_FILE);
+        String eucast = edition("EUCAST", "2026-2026.4").getId();
+        String klebsiella = organisms.findByWhonetCodeIgnoreCase("kpn").orElseThrow().getId();
+        var intravenous = reading(breakpoints.findWhonetBreakpointRule(eucast, klebsiella,
+                antibiotics.findByWhonetCodeIgnoreCase("AMC").orElseThrow().getId(), "MIC", null, "bl", null));
+        var unsited = reading(breakpoints.findWhonetBreakpointRule(eucast, klebsiella,
+                antibiotics.findByWhonetCodeIgnoreCase("AMK").orElseThrow().getId(), "MIC", null, "bl", null));
+
+        assertEquals("Intravenous", intravenous.breakpointSite);
+        assertNull(unsited.breakpointSite);
+        var report = new org.openelisglobal.microbiology.form.MicroPatientReportForm();
+        report.classification = "NOT_APPLICABLE";
+        report.isolates.add(new org.openelisglobal.microbiology.form.MicroPatientReportForm.Isolate("isolate", "ISO-1",
+                "Klebsiella pneumoniae", List.of(susceptibility("AMC", intravenous), susceptibility("AMK", unsited)),
+                2));
+        var rows = org.openelisglobal.microbiology.service.MicroPatientReportRows.of(report);
+        assertTrue(interpretation(rows, "AMC").endsWith(" (intravenous)"));
+        assertFalse(interpretation(rows, "AMK").contains("("));
+    }
+
+    private org.openelisglobal.microbiology.form.MicroAstReadingForm reading(MicroBreakpointRule rule) {
+        var reading = new org.openelisglobal.microbiology.valueholder.MicroAstReading();
+        reading.setBreakpointRuleId(rule.getId());
+        return readings.toReadingForm(reading);
+    }
+
+    private static org.openelisglobal.microbiology.form.MicroPatientReportForm.Susceptibility susceptibility(
+            String agent, org.openelisglobal.microbiology.form.MicroAstReadingForm reading) {
+        return new org.openelisglobal.microbiology.form.MicroPatientReportForm.Susceptibility(agent, agent, agent,
+                "run", "4", "mg/L", "SUSCEPTIBLE", "EUCAST", "2026", "GROUP", null, reading.breakpointSite);
+    }
+
+    private static String interpretation(List<org.openelisglobal.microbiology.form.MicroPatientReportRow> rows,
+            String agent) {
+        return rows.stream().filter(row -> agent.equals(row.getAgent())).findFirst().orElseThrow().getInterpretation();
     }
 
     @Test

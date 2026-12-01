@@ -20,6 +20,7 @@ public class MicroAstReadingForm {
     public String breakpointRuleId;
     public String source;
     public String matchedBy;
+    public String breakpointSite;
     public String units;
     public String instrumentInterpretation;
     public String analyzerResultReference;

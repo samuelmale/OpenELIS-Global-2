@@ -37,6 +37,7 @@ public class MicroPatientReportService {
     private final MicroCaseAuthorizationService authorization;
     private final MicroCaseActivityDAO activities;
     private final MicroReportVersionDAO versions;
+    private final MicroBreakpointRuleDAO breakpointRules;
     private final com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
 
     public MicroPatientReportService(MicroCaseDAO cases, MicroCaseAnalysisDAO links, MicroCaseInoculationDAO cultures,
@@ -45,7 +46,7 @@ public class MicroPatientReportService {
             MicroAstReportChoiceService choices, MicroBreakpointStandardDAO standards,
             MicroCaseTimelineService timeline, MicroDstService dst, ResultService results, IStatusService statuses,
             TestSectionService units, MicroCaseAuthorizationService authorization, MicroCaseActivityDAO activities,
-            MicroReportVersionDAO versions) {
+            MicroReportVersionDAO versions, MicroBreakpointRuleDAO breakpointRules) {
         this.cases = cases;
         this.links = links;
         this.cultures = cultures;
@@ -65,6 +66,7 @@ public class MicroPatientReportService {
         this.authorization = authorization;
         this.activities = activities;
         this.versions = versions;
+        this.breakpointRules = breakpointRules;
     }
 
     public MicroPatientReportForm display(String caseId) {
@@ -147,7 +149,8 @@ public class MicroPatientReportService {
                 rows.add(new MicroPatientReportForm.Susceptibility(antibiotic.getId(), antibiotic.getDisplayName(),
                         reading.getId(), run.getId(), reading.getRawText(), reading.getUnits(),
                         MicroAstReportChoiceService.interpretation(reading), standard.getAuthority(),
-                        run.getBreakpointVersion(), reading.getMatchedBy(), run.getClinicalContext()));
+                        run.getBreakpointVersion(), reading.getMatchedBy(), run.getClinicalContext(),
+                        MicroBreakpointSite.of(reading, breakpointRules)));
                 agent.map(MicroAstRunAntibiotic::getReportRuleId).flatMap(reportingRules::get)
                         .map(rule -> rule.noteFor(MicroAstReportChoiceService.interpretation(reading)))
                         .ifPresent(text -> form.notes

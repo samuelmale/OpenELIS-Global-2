@@ -23,6 +23,8 @@ public class MicroAstResponseService {
     private org.openelisglobal.microbiology.dao.MicroBreakpointStandardDAO standards;
     @org.springframework.beans.factory.annotation.Autowired
     private org.openelisglobal.microbiology.dao.MicroAstPanelDAO panels;
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.openelisglobal.microbiology.dao.MicroBreakpointRuleDAO breakpointRules;
     private final MicroAstService astService;
 
     public MicroAstResponseService(MicroAstService astService) {
@@ -145,6 +147,7 @@ public class MicroAstResponseService {
         form.breakpointRuleId = reading.getBreakpointRuleId();
         form.source = reading.getSource();
         form.matchedBy = reading.getMatchedBy();
+        form.breakpointSite = MicroBreakpointSite.of(reading, breakpointRules);
         form.units = reading.getUnits();
         form.instrumentInterpretation = reading.getInstrumentInterpretation();
         form.analyzerResultReference = reading.getAnalyzerResultReference();

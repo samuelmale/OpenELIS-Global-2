@@ -37,7 +37,8 @@ public final class MicroPatientReportRows {
                 String indication = row.clinicalContext() == null ? ""
                         : " - " + message("clinicalContext." + row.clinicalContext());
                 rows.add(new MicroPatientReportRow(null, null, row.agent(), safe(row.raw()) + " " + safe(row.units()),
-                        message("interpretation." + row.interpretation()),
+                        message("interpretation." + row.interpretation()) + (row.breakpointSite() == null ? ""
+                                : " (" + MicroBreakpointSite.label(row.breakpointSite()) + ")"),
                         row.standard() + " " + row.version() + indication, true));
                 notes(rows, report.notes, "DRUG", row.readingId());
             }

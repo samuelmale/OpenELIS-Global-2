@@ -217,6 +217,55 @@ public class MicroAstReportingIntegrationTest extends BaseWebContextSensitiveTes
     private MicrobiologyUatScenarioService scenarioService;
 
     @Test
+    public void theReportAndReadingNameTheSiteOfTheRuleEachReadingUsed() {
+        var sited = rules.getByStandardId(reference.standard().getId()).stream()
+                .filter(rule -> drugB.equals(rule.getAntibioticId())).findFirst().orElseThrow();
+        sited.setSiteOfInfection("Intravenous");
+        rules.update(sited);
+        var run = start(isolate);
+        var readings = enter(run, "4");
+        ast.reviewRun(run.getId(), validator);
+        em.flush();
+
+        assertNull(astResponses.toReadingForm(readings.get(0)).breakpointSite);
+        assertEquals("Intravenous", astResponses.toReadingForm(readings.get(1)).breakpointSite);
+        var report = reports.preview(c.getId());
+        var rows = MicroPatientReportRows.of(report);
+        assertTrue(interpretation(rows, "Second agent").endsWith(" (intravenous)"));
+        String unsited = interpretation(rows, reference.antibiotic().getDisplayName());
+        assertFalse(unsited.contains("("));
+        String stored = reports.encode(report).replaceAll(",\"breakpointSite\":(null|\"[^\"]*\")", "");
+        assertFalse(stored.contains("breakpointSite"));
+        assertEquals(unsited, interpretation(MicroPatientReportRows.of(reports.decode(stored)),
+                reference.antibiotic().getDisplayName()));
+        assertFalse(interpretation(MicroPatientReportRows.of(reports.decode(stored)), "Second agent").contains("("));
+    }
+
+    @Test
+    public void anOverriddenReadingShowsNoSiteForItsRule() {
+        var sited = rules.getByStandardId(reference.standard().getId()).stream()
+                .filter(rule -> drugB.equals(rule.getAntibioticId())).findFirst().orElseThrow();
+        sited.setSiteOfInfection("Intravenous");
+        rules.update(sited);
+        var run = start(isolate);
+        var entered = enter(run, "4");
+        ast.overrideReading(entered.get(1).getId(), MicroAstInterpretation.RESISTANT,
+                "Reference laboratory confirmed resistant", validator);
+        ast.reviewRun(run.getId(), validator);
+        em.flush();
+        em.clear();
+
+        assertNull(astResponses.toReadingForm(readings.get(entered.get(1).getId()).orElseThrow()).breakpointSite);
+        assertFalse(
+                interpretation(MicroPatientReportRows.of(reports.preview(c.getId())), "Second agent").contains("("));
+    }
+
+    private static String interpretation(List<org.openelisglobal.microbiology.form.MicroPatientReportRow> rows,
+            String agent) {
+        return rows.stream().filter(row -> agent.equals(row.getAgent())).findFirst().orElseThrow().getInterpretation();
+    }
+
+    @Test
     public void browserScenarioCreatesItsOwnCompleteClinicalContext() {
         var request = new org.openelisglobal.microbiology.form.MicrobiologyUatScenarioRequestForm();
         request.scenario = "AST_REPORTING";
