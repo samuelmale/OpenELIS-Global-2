@@ -1187,3 +1187,32 @@ test("keeps Validate disabled while the browser is offline", async () => {
     onLine.mockRestore();
   }
 });
+test("says testing data could not be loaded and clears it after a later load", async () => {
+  const api = service();
+  api.getCriticalCommunications = vi.fn().mockResolvedValue([]);
+  api.getNceCategories = vi.fn().mockResolvedValue([]);
+  api.getNceReportingUnits = vi.fn().mockResolvedValue([]);
+  api.getIsolates = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValue({ isolates: [], referrals: [] });
+  const workspaceAt = (search) => (
+    <IntlProvider locale="en" messages={messages}>
+      <CaseTestingWorkspace detail={detail} service={api} scanSearch={search} />
+    </IntlProvider>
+  );
+  const { rerender } = render(workspaceAt("?section=critical-communication"));
+  expect(
+    await screen.findByText(messages["microbiology.case.loadError"]),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(messages["microbiology.testing.saveError"]),
+  ).toBeNull();
+  rerender(workspaceAt("?section=nonconformance"));
+  await waitFor(() => expect(api.getIsolates).toHaveBeenCalledTimes(2));
+  await waitFor(() =>
+    expect(
+      screen.queryByText(messages["microbiology.case.loadError"]),
+    ).toBeNull(),
+  );
+});

@@ -347,6 +347,9 @@ it("says the reviewed AST runs could not be loaded instead of offering none", as
     ).toBeNull();
     getFromOpenElisServer.mockImplementation((url, callback) => callback([]));
     await user.click(screen.getByRole("radio", { name: "Flag only" }));
+    expect(
+      screen.queryByText(messages["microbiology.nce.retestLoadError"]),
+    ).toBeNull();
     await user.click(screen.getByRole("radio", { name: "Retest AST" }));
     await waitFor(() =>
       expect(

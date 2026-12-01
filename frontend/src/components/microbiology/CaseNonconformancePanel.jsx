@@ -134,11 +134,14 @@ const CaseNonconformancePanel = ({
   }, [intl, lostMode, service]);
 
   useEffect(() => {
+    const retestLoadError = intl.formatMessage({
+      id: "microbiology.nce.retestLoadError",
+    });
+    setLoadError((current) => (current === retestLoadError ? "" : current));
     if (lostMode || form.disposition !== "RETEST") {
       return;
     }
     let active = true;
-    setLoadError("");
     Promise.all([
       Promise.all(
         isolates.map((isolate) =>

@@ -425,13 +425,15 @@ export default function CaseTestingWorkspace({
     service
       .getIsolates(detail.id)
       .then((data) => {
-        if (live)
+        if (live) {
           setAuxiliaryIsolates(
             data.isolates.map((i) => ({ ...i, isolateLabel: i.label })),
           );
+          setError((current) => (current === "isolates" ? false : current));
+        }
       })
       .catch(() => {
-        if (live) setError(true);
+        if (live) setError("isolates");
       });
     return () => {
       live = false;
@@ -460,10 +462,11 @@ export default function CaseTestingWorkspace({
         if (live) {
           setTests(data);
           setTimeline(history);
+          setError((current) => (current === "tests" ? false : current));
         }
       })
       .catch(() => {
-        if (live) setError(true);
+        if (live) setError("tests");
       })
       .finally(() => {
         if (live) setLoading(false);
@@ -493,9 +496,10 @@ export default function CaseTestingWorkspace({
         if (!mounted.current) return;
         setTests(data);
         setTimeline(history);
+        setError((current) => (current === "tests" ? false : current));
       })
       .catch(() => {
-        if (mounted.current) setError(true);
+        if (mounted.current) setError("tests");
       });
   };
   const addTests = async () => {
@@ -737,7 +741,11 @@ export default function CaseTestingWorkspace({
       {error && (
         <InlineNotification
           kind="error"
-          title={t("microbiology.testing.saveError")}
+          title={t(
+            ["isolates", "tests"].includes(error)
+              ? "microbiology.case.loadError"
+              : "microbiology.testing.saveError",
+          )}
           hideCloseButton
         />
       )}
