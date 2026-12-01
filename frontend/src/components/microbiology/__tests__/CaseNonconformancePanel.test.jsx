@@ -363,3 +363,35 @@ it("says the reviewed AST runs could not be loaded instead of offering none", as
     getFromOpenElisServer.mockReset();
   }
 });
+
+it("keeps the configuration load error beside the retest one and after it clears", async () => {
+  const user = userEvent.setup();
+  getFromOpenElisServer.mockImplementation((url, callback) =>
+    callback(undefined),
+  );
+  try {
+    render(
+      <IntlProvider locale="en" messages={messages}>
+        <CaseNonconformancePanel
+          caseId="case-1"
+          mode="report-nce"
+          service={MicrobiologyService}
+          isolates={[{ id: "iso-1", isolateLabel: "ISO-1" }]}
+          onComplete={vi.fn()}
+          onCancel={vi.fn()}
+        />
+      </IntlProvider>,
+    );
+    const configuration = messages["microbiology.nce.configurationLoadError"];
+    const retest = messages["microbiology.nce.retestLoadError"];
+    expect(await screen.findByText(configuration)).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "Retest AST" }));
+    expect(await screen.findByText(retest)).toBeInTheDocument();
+    expect(screen.getByText(configuration)).toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "Flag only" }));
+    await waitFor(() => expect(screen.queryByText(retest)).toBeNull());
+    expect(screen.getByText(configuration)).toBeInTheDocument();
+  } finally {
+    getFromOpenElisServer.mockReset();
+  }
+});

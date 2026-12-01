@@ -56,7 +56,8 @@ const CaseNonconformancePanel = ({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [loadError, setLoadError] = useState("");
+  const [configurationLoadFailed, setConfigurationLoadFailed] = useState(false);
+  const [retestLoadFailed, setRetestLoadFailed] = useState(false);
   const [astRuns, setAstRuns] = useState([]);
   const [antibiotics, setAntibiotics] = useState([]);
   const [loadingRetest, setLoadingRetest] = useState(false);
@@ -116,11 +117,7 @@ const CaseNonconformancePanel = ({
       })
       .catch(() => {
         if (active) {
-          setLoadError(
-            intl.formatMessage({
-              id: "microbiology.nce.configurationLoadError",
-            }),
-          );
+          setConfigurationLoadFailed(true);
         }
       })
       .finally(() => {
@@ -134,10 +131,7 @@ const CaseNonconformancePanel = ({
   }, [intl, lostMode, service]);
 
   useEffect(() => {
-    const retestLoadError = intl.formatMessage({
-      id: "microbiology.nce.retestLoadError",
-    });
-    setLoadError((current) => (current === retestLoadError ? "" : current));
+    setRetestLoadFailed(false);
     if (lostMode || form.disposition !== "RETEST") {
       return;
     }
@@ -166,9 +160,7 @@ const CaseNonconformancePanel = ({
       })
       .catch(() => {
         if (active) {
-          setLoadError(
-            intl.formatMessage({ id: "microbiology.nce.retestLoadError" }),
-          );
+          setRetestLoadFailed(true);
         }
       })
       .finally(() => {
@@ -279,14 +271,23 @@ const CaseNonconformancePanel = ({
             })}
           />
         )}
-        {loadError && (
-          <InlineNotification
-            kind="error"
-            lowContrast
-            hideCloseButton
-            title={intl.formatMessage({ id: "microbiology.case.loadError" })}
-            subtitle={loadError}
-          />
+        {[
+          [configurationLoadFailed, "microbiology.nce.configurationLoadError"],
+          [retestLoadFailed, "microbiology.nce.retestLoadError"],
+        ].map(
+          ([failed, id]) =>
+            failed && (
+              <InlineNotification
+                key={id}
+                kind="error"
+                lowContrast
+                hideCloseButton
+                title={intl.formatMessage({
+                  id: "microbiology.case.loadError",
+                })}
+                subtitle={intl.formatMessage({ id })}
+              />
+            ),
         )}
         {error && (
           <InlineNotification
