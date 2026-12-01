@@ -74,9 +74,7 @@ export const getAstPanelAntibiotics = (panelId) =>
   });
 
 export const getAntibiotics = () =>
-  new Promise((resolve) => {
-    getFromOpenElisServer("/rest/microbiology/reference/antibiotics", resolve);
-  });
+  read("/rest/microbiology/reference/antibiotics");
 
 export const getOrganisms = () =>
   new Promise((resolve) => {
@@ -101,12 +99,9 @@ export const getPatientOrigins = (organizationId) =>
   );
 
 export const getAstRunsForIsolate = (isolateId) =>
-  new Promise((resolve) => {
-    getFromOpenElisServer(
-      `/rest/microbiology/ast/runs?isolateId=${encodeURIComponent(isolateId)}`,
-      resolve,
-    );
-  });
+  read(
+    `/rest/microbiology/ast/runs?isolateId=${encodeURIComponent(isolateId)}`,
+  );
 
 export const getAnalyzers = () =>
   new Promise((resolve) => {
@@ -253,12 +248,7 @@ export const getWorklistRows = (query = {}) =>
   });
 
 export const getCriticalCommunications = (caseId) =>
-  new Promise((resolve) => {
-    getFromOpenElisServer(
-      `/rest/microbiology/cases/${caseId}/critical-communications`,
-      resolve,
-    );
-  });
+  read(`/rest/microbiology/cases/${caseId}/critical-communications`);
 
 // postToOpenElisServerJsonResponse resolves its callback with an error object
 // (carrying an HTTP status or a network status of 0) instead of rejecting, so a
@@ -305,15 +295,10 @@ export const closeCriticalCommunication = (communicationId, payload) =>
     );
   });
 
-export const getNceCategories = () =>
-  new Promise((resolve) => {
-    getFromOpenElisServer("/rest/nce/categories", resolve);
-  });
+export const getNceCategories = () => read("/rest/nce/categories");
 
 export const getNceReportingUnits = () =>
-  new Promise((resolve) => {
-    getFromOpenElisServer("/rest/displayList/TEST_SECTION_ACTIVE", resolve);
-  });
+  read("/rest/displayList/TEST_SECTION_ACTIVE");
 
 export const reportCaseNonconformance = (caseId, payload) =>
   new Promise((resolve) => {

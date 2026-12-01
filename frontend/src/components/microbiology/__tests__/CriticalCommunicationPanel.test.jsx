@@ -5,6 +5,15 @@ import userEvent from "@testing-library/user-event";
 import { IntlProvider } from "react-intl";
 import { vi } from "vitest";
 import CriticalCommunicationPanel from "../CriticalCommunicationPanel";
+import MicrobiologyService from "../MicrobiologyService";
+import { getFromOpenElisServer } from "../../utils/Utils";
+vi.mock("../../utils/Utils", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    getFromOpenElisServer: vi.fn(actual.getFromOpenElisServer),
+  };
+});
 import messages from "../../../languages/en.json";
 
 const renderPanel = (service, props = {}) =>
@@ -308,5 +317,22 @@ it("keeps Log communication disabled while the browser is offline", async () => 
     ).toBeDisabled();
   } finally {
     onLine.mockRestore();
+  }
+});
+
+it("says the calls could not be loaded instead of listing none", async () => {
+  getFromOpenElisServer.mockImplementation((url, callback) =>
+    callback(undefined),
+  );
+  try {
+    renderPanel(MicrobiologyService);
+    expect(
+      await screen.findByText(messages["microbiology.case.loadError"]),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(messages["microbiology.critical.none"]),
+    ).toBeNull();
+  } finally {
+    getFromOpenElisServer.mockReset();
   }
 });
