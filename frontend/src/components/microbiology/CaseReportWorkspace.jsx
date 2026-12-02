@@ -97,6 +97,7 @@ export function MicrobiologyReportBlock({ report }) {
                 )}
               </p>
             )}
+            {notesFor("AST", isolate.id)}
             <TableContainer title={`${isolate.label}: ${isolate.organism}`}>
               <Table tabIndex={0} aria-label={`${isolate.label} ${t("ast")}`}>
                 <TableHead>

@@ -31,6 +31,7 @@ public final class MicroPatientReportRows {
             text(rows, message("classification." + report.classification));
         for (var isolate : report.isolates) {
             text(rows, isolate.label() + ": " + isolate.organism());
+            notes(rows, report.notes, "AST", isolate.id());
             rows.add(new MicroPatientReportRow(null, null, message("agent"), message("raw"), message("interpretation"),
                     message("breakpoint"), true));
             for (var row : isolate.susceptibilities()) {
