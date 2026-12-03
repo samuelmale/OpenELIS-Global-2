@@ -69,6 +69,24 @@ const show = (
   );
   return service;
 };
+it("states why an isolate released without susceptibility has none, with no table and no rule tag", async () => {
+  const statement =
+    "Susceptibility testing not performed in this laboratory: not requested.";
+  const data = report();
+  data.isolates = [{ ...data.isolates[0], tested: 0, susceptibilities: [] }];
+  data.notes = [
+    { text: statement, targetType: "AST", targetId: "i1", fromRule: true },
+  ];
+  show(undefined, {}, data);
+  expect(await screen.findByText(statement)).toBeInTheDocument();
+  expect(
+    screen.queryByRole("table", { name: "ISO-1: E. coli" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("columnheader", { name: t("agent") }),
+  ).not.toBeInTheDocument();
+  expect(screen.getAllByText("ISO-1: E. coli")).toHaveLength(2);
+});
 it("shows four ordered sections and the chosen raw drug reading with its standard", async () => {
   show();
   await screen.findByText("Microbiology unit");

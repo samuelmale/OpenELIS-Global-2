@@ -31,9 +31,11 @@ export function MicrobiologyReportBlock({ report }) {
       )
       .map((note, index) => (
         <p key={index}>
-          {note.fromRule
-            ? `${note.text} · ${t("fromRule")}`
-            : `${note.text} · ${note.author} · ${labTimestamp(intl, note.at)}`}
+          {type === "AST"
+            ? note.text
+            : note.fromRule
+              ? `${note.text} · ${t("fromRule")}`
+              : `${note.text} · ${note.author} · ${labTimestamp(intl, note.at)}`}
         </p>
       ));
   const testRows = (tests) =>
@@ -97,42 +99,47 @@ export function MicrobiologyReportBlock({ report }) {
                 )}
               </p>
             )}
+            {!isolate.susceptibilities.length && (
+              <p>{`${isolate.label}: ${isolate.organism}`}</p>
+            )}
             {notesFor("AST", isolate.id)}
-            <TableContainer title={`${isolate.label}: ${isolate.organism}`}>
-              <Table tabIndex={0} aria-label={`${isolate.label} ${t("ast")}`}>
-                <TableHead>
-                  <TableRow>
-                    {["agent", "raw", "interpretation", "breakpoint"].map(
-                      (key) => (
-                        <TableHeader key={key}>{t(key)}</TableHeader>
-                      ),
-                    )}
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {isolate.susceptibilities.map((row) => (
-                    <TableRow key={row.antibioticId}>
-                      <TableCell>
-                        {row.agent}
-                        {notesFor("DRUG", row.readingId)}
-                      </TableCell>
-                      <TableCell>
-                        {row.raw} {row.units}
-                      </TableCell>
-                      <TableCell>
-                        {t(`interpretation.${row.interpretation}`)}
-                      </TableCell>
-                      <TableCell>
-                        {row.standard} {row.version}
-                        {row.clinicalContext && (
-                          <p>{t(`clinicalContext.${row.clinicalContext}`)}</p>
-                        )}
-                      </TableCell>
+            {isolate.susceptibilities.length > 0 && (
+              <TableContainer title={`${isolate.label}: ${isolate.organism}`}>
+                <Table tabIndex={0} aria-label={`${isolate.label} ${t("ast")}`}>
+                  <TableHead>
+                    <TableRow>
+                      {["agent", "raw", "interpretation", "breakpoint"].map(
+                        (key) => (
+                          <TableHeader key={key}>{t(key)}</TableHeader>
+                        ),
+                      )}
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
+                  </TableHead>
+                  <TableBody>
+                    {isolate.susceptibilities.map((row) => (
+                      <TableRow key={row.antibioticId}>
+                        <TableCell>
+                          {row.agent}
+                          {notesFor("DRUG", row.readingId)}
+                        </TableCell>
+                        <TableCell>
+                          {row.raw} {row.units}
+                        </TableCell>
+                        <TableCell>
+                          {t(`interpretation.${row.interpretation}`)}
+                        </TableCell>
+                        <TableCell>
+                          {row.standard} {row.version}
+                          {row.clinicalContext && (
+                            <p>{t(`clinicalContext.${row.clinicalContext}`)}</p>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            )}
           </React.Fragment>
         ))}
       </section>
